@@ -54,16 +54,18 @@ window.LOADS_CONFIG = {
   firstOrderOffer: true,       // "First load? Delivery's on us."
   estOrderValue: 40,           // average order value sent to ad platforms with each booking
   daysAhead: 7,                // how many days of pickup dates to offer
+  sameDayLeadHours: 2,         // same-day pickup: only windows starting at least this many hours from now
   // Time windows customers pick for pickup and for drop-off. The English text is what
   // staff see in the Sheet and the staff app; Spanish is shown to Spanish speakers.
+  // start is the hour the window opens (24-hour clock), used for same-day pickup.
   windows: [
-    { en: '9 to 11am',       es: '9 a 11 a.m.' },
-    { en: '11am to 1pm',     es: '11 a.m. a 1 p.m.' },
-    { en: '1 to 3pm',        es: '1 a 3 p.m.' },
-    { en: '3 to 5pm',        es: '3 a 5 p.m.' },
-    { en: '5 to 7pm',        es: '5 a 7 p.m.' },
-    { en: '7 to 9pm',        es: '7 a 9 p.m.' },
-    { en: '9pm to midnight', es: '9 p.m. a medianoche' }
+    { en: '9 to 11am',       es: '9 a 11 a.m.', start: 9 },
+    { en: '11am to 1pm',     es: '11 a.m. a 1 p.m.', start: 11 },
+    { en: '1 to 3pm',        es: '1 a 3 p.m.', start: 13 },
+    { en: '3 to 5pm',        es: '3 a 5 p.m.', start: 15 },
+    { en: '5 to 7pm',        es: '5 a 7 p.m.', start: 17 },
+    { en: '7 to 9pm',        es: '7 a 9 p.m.', start: 19 },
+    { en: '9pm to midnight', es: '9 p.m. a medianoche', start: 21 }
   ],
   closedDays: [],              // days with no pickups: 0 = Sunday ... 6 = Saturday
   // Every zip within about 30 miles of either laundromat (measured from each store).
