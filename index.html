@@ -65,6 +65,24 @@ a{color:var(--ink)}
 .kicker{margin:0 0 10px;font-size:30px;line-height:1;color:var(--cta)}
 .price{display:flex;align-items:baseline;gap:10px}
 .price b{font-weight:700;font-stretch:85%;font-size:44px;line-height:1;letter-spacing:-.03em}
+.nextslot{display:flex;flex-wrap:wrap;align-items:center;gap:6px 8px;margin:16px 0 0;font-size:16px}
+.nextslot b{font-weight:650}
+.nextslot a{font-weight:650;color:var(--cta)}
+.pulse{width:10px;height:10px;border-radius:50%;background:#2f9e5b;box-shadow:0 0 0 0 rgba(47,158,91,.5);animation:pulse 2s infinite}
+@keyframes pulse{70%{box-shadow:0 0 0 10px rgba(47,158,91,0)}100%{box-shadow:0 0 0 0 rgba(47,158,91,0)}}
+@media (prefers-reduced-motion:reduce){.pulse{animation:none}}
+.crop svg{display:block;width:100%;height:100%}
+.vs{margin-top:48px;background:var(--base);border-radius:22px;padding:28px 28px 20px;box-shadow:0 1px 2px rgba(24,58,46,.06),0 12px 32px rgba(24,58,46,.08)}
+.vs h3{margin:0 0 14px;font-weight:700;font-stretch:85%;font-size:30px;letter-spacing:-.03em}
+.vs table{width:100%;border-collapse:separate;border-spacing:0;font-size:16px}
+.vs th,.vs td{text-align:left;padding:13px 14px;border-bottom:1px solid var(--line);vertical-align:top}
+.vs tbody th{font-weight:650;width:30%}
+.vs td{color:var(--muted)}
+.vs thead th{font-size:14px;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);border-bottom:2px solid var(--ink)}
+.vs .us{background:var(--ink);color:var(--cream);font-weight:600}
+.vs thead .us{color:var(--cream);border-radius:12px 12px 0 0;border-bottom-color:var(--ink)}
+.vs tbody tr:last-child .us{border-radius:0 0 12px 12px}
+.vs tbody tr:last-child th,.vs tbody tr:last-child td{border-bottom:none}
 .hero-img{width:100%;height:clamp(340px,50vw,640px);object-fit:cover;object-position:50% 58%;border-radius:28px}
 /* booking panel */
 .panel-wrap{position:relative;z-index:2;padding:0 24px}
@@ -182,12 +200,12 @@ footer .wordmark{color:var(--cream)}
 .mbar .btn{min-height:48px;padding:10px 22px;border-radius:12px;font-size:16px}
 .mbar.away{display:none!important}
 @media (max-width:440px){.logo small{display:none}}
-@media (max-width:760px){.mbar{display:flex}.panel{padding:20px 18px;margin-top:-40px}.faq{padding:32px 22px}.proof>div{border-left:none;padding:8px 0}.sec{padding:72px 0}.offer{font-size:13px;padding:8px 16px}.nav{min-height:0;padding:14px 0 6px}.nav-right{display:none}.mob-pills{display:flex}.app-pill{display:inline-flex;align-items:center}.hero-top{margin:12px 0 24px;gap:16px}.hero-side{padding-bottom:0}.hero-side p.muted{font-size:17px!important}.kicker{font-size:26px}.price b{font-size:38px}.hero-img{height:240px;border-radius:20px}}
+@media (max-width:760px){.mbar{display:flex}.panel{padding:20px 18px;margin-top:-40px}.faq{padding:32px 22px}.proof>div{border-left:none;padding:8px 0}.sec{padding:72px 0}.offer{font-size:13px;padding:8px 16px}.nav{min-height:0;padding:14px 0 6px}.nav-right{display:none}.mob-pills{display:flex}.app-pill{display:inline-flex;align-items:center}.hero-top{margin:12px 0 24px;gap:16px}.hero-side{padding-bottom:0}.hero-side p.muted{font-size:17px!important}.kicker{font-size:26px}.price b{font-size:38px}.hero-img{display:none}.panel-wrap .panel{margin-top:4px}.vs{padding:22px 16px 12px}.vs th,.vs td{padding:11px 8px;font-size:15px}.vs h3{font-size:26px}}
 </style>
 </head>
 <body>
 
-<div data-i18n="offer" class="offer" data-offer>First load? Delivery's on us. Now picking up all over LA and the Valley.</div>
+<div data-i18n="offer" class="offer" data-offer>First load? Pickup and delivery are free, a $13.98 value. Same-day pickup is now open.</div>
 
 <header class="wrap">
 <nav class="nav" aria-label="Main">
@@ -213,6 +231,7 @@ footer .wordmark{color:var(--cream)}
 <p data-i18n="kicker" class="kicker serif">We do loads.</p>
 <p data-i18n="heroP" class="muted" style="margin:0 0 18px;font-size:19px">Pickup and delivery across LA, from the Westside and Downtown to the Valley. We wash and fold every load at our own laundromats and bring it back to your door.</p>
 <div class="price"><b>$2.25</b><span data-i18n="priceSub" class="muted">a pound, wash, dry and fold</span></div>
+<p class="nextslot" id="nextSlotWrap" hidden><span class="pulse" aria-hidden="true"></span><span data-i18n="nextSlotLbl">Next pickup:</span> <b id="nextSlot"></b> <a href="#book" id="nextSlotBook" data-i18n="nextSlotBook">Book it</a></p>
 </div>
 </div>
 <img data-i18n-attr="alt:heroAlt" class="hero-img" src="img/laundromat-1600.webp" srcset="img/laundromat-900.webp 900w, img/laundromat-1600.webp 1600w" sizes="(max-width: 900px) 100vw, 1240px" width="1600" height="1067" fetchpriority="high" alt="A sunlit laundromat with stainless washers along one wall and palm trees outside the windows">
@@ -298,16 +317,29 @@ footer .wordmark{color:var(--cream)}
 <div data-optional><b><span data-fill="rating"></span></b><span data-i18n="proof1">Google rating at our laundromats</span></div>
 <div><b data-i18n="proof2b">Our own stores</b><span data-i18n="proof2">Every load washed in laundromats we run</span></div>
 <div><b data-i18n="proof3b">Our own drivers</b><span data-i18n="proof3">On our team, not a gig app</span></div>
-<div><b data-i18n="proof4b">Twice a day</b><span data-i18n="proof4">One pickup run and one drop-off run, daily</span></div>
+<div><b data-i18n="proof4b">Same-day pickup</b><span data-i18n="proof4">Book by 7pm and we come tonight</span></div>
 </section>
 
 <section class="sec tile" id="how">
 <div class="wrap">
 <h2 data-i18n="howH2" class="display h2" style="max-width:14ch">We do loads. <span class="serif">You do one thing.</span></h2>
 <div class="cards">
-<article class="card"><div class="crop"><img src="img/laundromat-900.webp" alt="" loading="lazy" decoding="async" style="transform:scale(2);transform-origin:6% 26%"></div><div class="card-body"><div class="num serif">01</div><h3 data-i18n="c1h">Book a pickup</h3><p data-i18n="c1p">Pick a day here or text us, then leave any bag by your door. That's your whole part.</p></div></article>
-<article class="card"><div class="crop"><img src="img/laundromat-900.webp" alt="" loading="lazy" decoding="async" style="transform:scale(2);transform-origin:92% 64%"></div><div class="card-body"><div class="num serif">02</div><h3 data-i18n="c2h">We wash your load at our store</h3><p data-i18n="c2p">Our driver brings it to our laundromat, where our own staff wash, dry and fold it.</p></div></article>
-<article class="card"><div class="crop"><img src="img/laundromat-900.webp" alt="" loading="lazy" decoding="async" style="transform:scale(2.4);transform-origin:17% 55%"></div><div class="card-body"><div class="num serif">03</div><h3 data-i18n="c3h">Back at your door</h3><p data-i18n="c3p">Folded, bagged and dropped off <span data-fill="turnaround"></span>.</p></div></article>
+<article class="card"><div class="crop"><svg viewBox="0 0 400 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="400" height="220" fill="#f3ede2"/><rect y="186" width="400" height="34" fill="#d3e6d4"/><rect x="42" y="26" width="112" height="166" rx="6" fill="#fbf7f1" stroke="#14251f" stroke-width="4"/><rect x="58" y="44" width="80" height="56" rx="4" fill="none" stroke="#14251f" stroke-width="3"/><rect x="58" y="112" width="80" height="60" rx="4" fill="none" stroke="#14251f" stroke-width="3"/><circle cx="140" cy="112" r="5" fill="#14251f"/><rect x="166" y="184" width="132" height="10" rx="4" fill="#183a2e"/><path d="M228 108l-5 -30l15 -2l3 19l12 -2l2 13Z" fill="#f2a5c0" stroke="#14251f" stroke-width="3" stroke-linejoin="round"/><path d="M225 88l14 -2M226 96l14 -2" stroke="#c4235f" stroke-width="3"/><path d="M186 186C176 152 184 120 212 110L252 110C280 120 288 152 278 186Z" fill="#fbf7f1" stroke="#14251f" stroke-width="4" stroke-linejoin="round"/><path d="M216 114C224 104 242 104 248 114" fill="none" stroke="#14251f" stroke-width="4" stroke-linecap="round"/><path d="M206 150q26 10 52 0" fill="none" stroke="#14251f" stroke-width="3" stroke-linecap="round" opacity=".35"/><rect x="296" y="36" width="56" height="98" rx="11" fill="#183a2e" stroke="#14251f" stroke-width="4"/><rect x="303" y="48" width="42" height="74" rx="5" fill="#fbf7f1"/><rect x="309" y="56" width="30" height="11" rx="5.5" fill="#d3e6d4"/><circle cx="324" cy="96" r="12" fill="#c4235f"/><path d="M322 96l4 4l8 -8" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><div class="card-body"><div class="num serif">01</div><h3 data-i18n="c1h">Book a pickup</h3><p data-i18n="c1p">Pick a day here or text us, then leave any bag by your door. That's your whole part.</p></div></article>
+<article class="card"><div class="crop"><svg viewBox="0 0 400 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><defs><clipPath id="glass"><circle cx="200" cy="132" r="36"/></clipPath></defs><rect width="400" height="220" fill="#f2e2d5"/><rect y="196" width="400" height="24" fill="#d3e6d4"/><rect x="128" y="26" width="144" height="174" rx="12" fill="#fbf7f1" stroke="#14251f" stroke-width="4"/><path d="M128 62 H272" stroke="#14251f" stroke-width="4"/><circle cx="150" cy="44" r="7" fill="#c4235f" stroke="#14251f" stroke-width="2.5"/><rect x="198" y="38" width="56" height="12" rx="6" fill="#d3e6d4" stroke="#14251f" stroke-width="2.5"/><circle cx="200" cy="132" r="50" fill="#183a2e" stroke="#14251f" stroke-width="4"/><circle cx="200" cy="132" r="36" fill="#d3e6d4"/><g clip-path="url(#glass)"><path d="M160 136 q10-9 20 0 t20 0 t20 0 t20 0 V180 H160 Z" fill="#b9d6bb"/><path d="M178 150 l14-6 l6 10 l-14 6 Z" fill="#f2a5c0" stroke="#14251f" stroke-width="2.5"/><circle cx="214" cy="152" r="5" fill="#fff" opacity=".9"/><circle cx="224" cy="142" r="3" fill="#fff" opacity=".9"/></g><path d="M178 118 a24 24 0 0 1 13-12" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round"/><circle cx="300" cy="64" r="11" fill="#fff" stroke="#14251f" stroke-width="3"/><circle cx="322" cy="36" r="7" fill="#fff" stroke="#14251f" stroke-width="3"/><circle cx="98" cy="92" r="9" fill="#fff" stroke="#14251f" stroke-width="3"/><circle cx="80" cy="60" r="5" fill="#fff" stroke="#14251f" stroke-width="3"/></svg></div><div class="card-body"><div class="num serif">02</div><h3 data-i18n="c2h">We wash your load at our store</h3><p data-i18n="c2p">Our driver brings it to our laundromat, where our own staff wash, dry and fold it.</p></div></article>
+<article class="card"><div class="crop"><svg viewBox="0 0 400 220" aria-hidden="true" preserveAspectRatio="xMidYMid slice"><rect width="400" height="220" fill="#f3ede2"/><rect y="186" width="400" height="34" fill="#d3e6d4"/><rect x="122" y="156" width="156" height="30" rx="7" fill="#183a2e" stroke="#14251f" stroke-width="4"/><rect x="130" y="126" width="140" height="30" rx="7" fill="#f2a5c0" stroke="#14251f" stroke-width="4"/><rect x="126" y="96" width="148" height="30" rx="7" fill="#fbf7f1" stroke="#14251f" stroke-width="4"/><rect x="136" y="66" width="128" height="30" rx="7" fill="#b9d6bb" stroke="#14251f" stroke-width="4"/><path d="M150 171 H250 M156 141 H244 M152 111 H248 M160 81 H240" stroke="#14251f" stroke-width="2.5" stroke-linecap="round" opacity=".35"/><path d="M182 66 V96 M218 66 V96" stroke="#c4235f" stroke-width="5"/><circle cx="300" cy="62" r="20" fill="#c4235f" stroke="#14251f" stroke-width="3"/><path d="M290 62 l7 7 l13-13" fill="none" stroke="#fff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><path d="M96 70 v16 M88 78 h16 M330 132 v12 M324 138 h12 M80 140 v10 M75 145 h10" stroke="#14251f" stroke-width="3" stroke-linecap="round"/></svg></div><div class="card-body"><div class="num serif">03</div><h3 data-i18n="c3h">Back at your door</h3><p data-i18n="c3p">Folded, bagged and dropped off <span data-fill="turnaround"></span>.</p></div></article>
+</div>
+<div class="vs">
+<h3 data-i18n="vsH">Laundry day, two ways</h3>
+<table>
+<thead><tr><th></th><th data-i18n="vsDiy">Laundromat run</th><th class="us">Loads</th></tr></thead>
+<tbody>
+<tr><th data-i18n="vs1">Your time</th><td data-i18n="vs1a">Most of an afternoon</td><td class="us" data-i18n="vs1b">About a minute to book</td></tr>
+<tr><th data-i18n="vs2">Hauling bags</th><td data-i18n="vs2a">There and back</td><td class="us" data-i18n="vs2b">Leave it by your door</td></tr>
+<tr><th data-i18n="vs3">Waiting on machines</th><td data-i18n="vs3a">Every time</td><td class="us" data-i18n="vs3b">Never</td></tr>
+<tr><th data-i18n="vs4">Parking and quarters</th><td data-i18n="vs4a">Your problem</td><td class="us" data-i18n="vs4b">Ours</td></tr>
+<tr><th data-i18n="vs5">Folding</th><td data-i18n="vs5a">You, at the counter</td><td class="us" data-i18n="vs5b">Folded by hand for you</td></tr>
+</tbody>
+</table>
 </div>
 </div>
 </section>
@@ -402,6 +434,8 @@ footer .wordmark{color:var(--cream)}
 <p data-i18n="pointA"><span class="serif">a.</span><span><strong>Commercial machines in our own stores.</strong> <span class="muted">Not someone's apartment washer.</span></span></p>
 <p data-i18n="pointB"><span class="serif">b.</span><span><strong>The same local drivers.</strong> <span class="muted">Not whoever happens to be free on an app tonight.</span></span></p>
 <p data-i18n="pointC"><span class="serif">c.</span><span><strong>A real person when you text.</strong> <a data-sms href="#"><span data-fill="phone"></span></a></span></p>
+<p data-i18n="pointD"><span class="serif">d.</span><span><strong>You see the scale before you pay.</strong> <span class="muted">We text the weight, a photo of the scale and your total.</span></span></p>
+<p data-i18n="pointE"><span class="serif">e.</span><span><strong>Something off? We rewash it free.</strong> <span class="muted">Text us within 48 hours.</span></span></p>
 </div>
 </div>
 </div>
@@ -469,7 +503,7 @@ footer .wordmark{color:var(--cream)}
 <div class="mbar"><div><b>$<span data-price></span>/lb</b><small data-i18n="mbarSmall">All over LA</small></div><a data-i18n="bookShort" href="#book" class="btn">Book a pickup</a></div>
 
 <script src="config.js?v=8"></script>
-<script src="i18n.js?v=11"></script>
+<script src="i18n.js?v=12"></script>
 <script src="app-install.js?v=4" defer></script>
 <script src="preview-nav.js"></script>
 <script>
@@ -635,6 +669,27 @@ const CONFIG = window.LOADS_CONFIG;
   }
   buildDays();
 
+  // hero: the next pickup window we can still make, e.g. "Today, 5 to 7pm"
+  function nextSlot() {
+    for (let i = 0; i < 14; i++) {
+      const d = new Date(); d.setHours(12, 0, 0, 0); d.setDate(d.getDate() + i);
+      if (CONFIG.closedDays.includes(d.getDay())) continue;
+      const w = i === 0 ? todayWins()[0] : (CONFIG.windows || [])[0];
+      if (!w) continue;
+      const v = d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+      const day = i === 0 ? t('today').replace(/,\s*$/, '') : i === 1 ? t('tomorrow').replace(/,\s*$/, '') : localDay(v);
+      return { v, w, label: day + ', ' + (I18N.lang === 'es' ? (w.es || w.en) : w.en) };
+    }
+    return null;
+  }
+  function showNext() {
+    const n = nextSlot(), wrap = $('#nextSlotWrap');
+    if (!wrap) return;
+    wrap.hidden = !n;
+    if (n) $('#nextSlot').textContent = n.label;
+  }
+  showNext(); setInterval(showNext, 5 * 60 * 1000);
+
   /* ---------- pickup and drop-off windows ---------- */
   const winSel = $('#win'), dwinSel = $('#dwin');
   const WINDOWS = CONFIG.windows || [];
@@ -706,6 +761,12 @@ const CONFIG = window.LOADS_CONFIG;
   }
   ddaySel.addEventListener('change', buildDropTimes);
   daySel.addEventListener('change', () => fillWindows(winSel, null, daySel.value === ymd(new Date())));
+  const nsb = $('#nextSlotBook');
+  if (nsb) nsb.addEventListener('click', () => {
+    const n = nextSlot(); if (!n) return;
+    buildDays(); daySel.value = n.v;
+    if (daySel.value === n.v) { fillWindows(winSel, null, n.v === ymd(new Date())); winSel.value = n.w.en; }
+  });
 
   /* ---------- pickup or drop-off ---------- */
   let mode = 'pickup';
@@ -902,7 +963,7 @@ const CONFIG = window.LOADS_CONFIG;
 
   /* ---------- language switch ---------- */
   document.addEventListener('loads:lang', () => {
-    fillAll(); buildDays(); estimate();
+    fillAll(); buildDays(); showNext(); estimate();
     buildDrop(); buildWindows(); syncReturn();
     if (lastDone) doneText();
     ['#msg1', '#msg2', '#msgw'].forEach(id => msg($(id), ''));
