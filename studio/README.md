@@ -37,7 +37,7 @@ Posting slots (America/Los_Angeles): Mon 8:23pm, Tue 7:07pm, Wed 6:27pm, Thu 10:
 
 - **Big Load** (`bigLoadSVG`, poses with `blPose`): a stuffed laundry bag in black shades with an iced matcha. Spoiled LA kid who has never done a chore. Catchphrase: "I don't do chores. I do Loads." Running pun: "He just has Loads" (he's rich, and he uses Loads). A pink striped sock always pokes out of his top.
 - **Lefty** (`sockSVG`, face with `sockFace`): a pink striped sock who came out of the dryer without his other half, Righty.
-- **The Lost Sock Diaries**: ep. 1 "Gone" (posts Sat 11/28) ends with Big Load walking past with a pink striped sock on his head ("Wait... is that Righty?"). Plan: ep. 2 Lefty searches LA (Venice Beach, a Hollywood-style hillside sign that does NOT say Hollywood, Downtown), ep. 3 the reunion: Righty was safe in Big Load's bag the whole time, delivered back folded as a pair. Keep each episode 12 to 15 s with a cliffhanger.
+- **The Lost Sock Diaries**: ep. 1 "Gone" (posts Sat 11/28) ends with Big Load walking past with a pink striped sock on his head ("Wait... is that Righty?"). Plan: ep. 2 Lefty searches LA (Venice Beach, a Hollywood-style hillside sign that does NOT say Hollywood, Downtown), ep. 3 the reunion: Righty was safe in Big Load's bag the whole time, delivered back folded as a pair. Keep each episode 12 to 15 s with a cliffhanger. Ep. 2 "The Search" (posts Sat 12/5) ends with Big Load strolling past Lefty while the sock in his bag waves ("Did that sock just wave?"); ep. 3, the reunion, is next.
 
 ## Captions
 
@@ -73,3 +73,10 @@ Rules:
 | 62-hours | stat hook | ATUS stat, what 62 hours buys instead, green, 12 s |
 | lost-sock-ep1 | story series | telenovela drama, cliffhanger, 14 s |
 | towels | satisfying loop | towels fold onto an endless stack, cream, 8 s |
+| holiday-forecast | seasonal list | holiday party "forecast" (wine, glitter, eggnog), weather card, cream, 11 s (`forecast.html`) |
+| never-2 | list + stamp | part 2 of never, green, 11 s; item 5 "Found the other sock" winks at the Lost Sock story (`never2.html`) |
+| mom-texts | text convo (new) | Big Load texts his mom, chat bubbles, green, 10.5 s (`mom.html`) |
+| saturday-calendar | calendar takeover (new) | laundry blocks knock out Saturday plans, Big Load gulps them, cream, 11 s (`calendar.html`) |
+| lost-sock-ep2 | story series | "The Search": Venice, hillside sign that says RIGHTY?, Downtown, the sock waves, 12.5 s (`sock2.html`) |
+| which-pile | comment quiz (new) | 2x2 "which laundry pile are you?", seamless loop, green, 10 s (`piles.html`) |
+| 10-seconds | explainer | how it works with a live 10 s countdown, cream, 10 s (spa-day cut down; `tenseconds.html`) |

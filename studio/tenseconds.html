@@ -1,0 +1,193 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>How Loads works in 10 seconds</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.hook{left:84px;top:290px;transform-origin:0 50%}
+.hook b{display:block;font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.hook .serif{display:block;font-size:166px;color:#c4235f;line-height:.92}
+.kick{left:84px;top:290px;font-size:30px;font-weight:700;letter-spacing:.16em;color:#4d6b5f}
+.step{left:84px;top:345px;width:680px;transform-origin:0 50%}
+.step .n{font-size:40px;font-weight:700;letter-spacing:.1em;color:#c4235f;margin-bottom:10px}
+.step .t{font-size:124px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.step .s{font-family:'Instrument Serif',serif;font-style:italic;font-size:54px;color:#4d6b5f;margin-top:14px;line-height:1.05}
+.endt{left:84px;top:300px;transform-origin:0 50%}
+.endt b{display:block;font-size:170px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.endt .serif{display:block;font-size:186px;color:#c4235f;line-height:.92}
+.url{left:84px;top:690px;background:#183a2e;color:#f3ede2;border-radius:999px;padding:22px 42px;font-size:48px;font-weight:700;transform-origin:0 50%}
+.first{left:84px;top:820px;font-size:40px;font-weight:700;color:#4d6b5f;transform-origin:0 50%}
+.timer{left:780px;top:600px;width:180px;height:180px;transform-origin:50% 50%}
+.stage{left:0;top:0;width:1080px;height:1920px}
+.bl{left:330px;top:1060px;width:420px;height:500px;transform-origin:50% 100%}
+.disc{left:190px;top:820px;width:700px;height:700px;border-radius:50%;background:#d3e6d4}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs disc" id="disc"></div>
+
+<div class="abs hook" id="hook"><b>How Loads works</b><span class="serif">in 10 seconds.</span></div>
+<div class="abs kick" id="kick">HOW LOADS WORKS</div>
+<div class="abs step" id="st0"><div class="n">01</div><div class="t">Book online.</div><div class="s">Pick a pickup window.</div></div>
+<div class="abs step" id="st1"><div class="n">02</div><div class="t">Bag at the door.</div><div class="s">Picked up at your door.</div></div>
+<div class="abs step" id="st2"><div class="n">03</div><div class="t">Washed and folded.</div><div class="s">At our own laundromats.<br>Folded by hand.</div></div>
+<div class="abs step" id="st3"><div class="n">04</div><div class="t">Back next day.</div><div class="s">At your door, folded.</div></div>
+<div class="abs endt" id="endt"><b>That's it.</b><span class="serif">Your turn.</span></div>
+<div class="abs url" id="url">loadspickup.com</div>
+<div class="abs first" id="first">First order: pickup and delivery are on us.</div>
+
+<svg class="abs timer" id="timer" viewBox="0 0 180 180">
+  <circle cx="90" cy="90" r="80" fill="#faf6ef" stroke="#14251f" stroke-width="9"/>
+  <circle id="ringp" cx="90" cy="90" r="62" fill="none" stroke="#c4235f" stroke-width="16" stroke-linecap="round" transform="rotate(-90 90 90)" stroke-dasharray="389.6" stroke-dashoffset="0"/>
+  <text id="tnum" x="90" y="110" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="60" font-stretch="80%" fill="#183a2e">10</text>
+</svg>
+
+<!-- step visuals -->
+<svg class="abs stage" id="v0" viewBox="0 0 1080 1920" style="overflow:visible">
+  <g id="phone">
+    <rect x="390" y="880" width="300" height="580" rx="48" fill="#14251f"/>
+    <rect x="408" y="920" width="264" height="500" rx="22" fill="#faf6ef"/>
+    <rect x="510" y="896" width="60" height="10" rx="5" fill="#2f5a4b"/>
+    <text x="430" y="980" font-family="Bricolage Grotesque" font-weight="800" font-size="40" font-stretch="85%" fill="#183a2e">Loads</text>
+    <rect x="430" y="1010" width="220" height="60" rx="14" fill="#f3ede2" stroke="#b9d6bb" stroke-width="4"/>
+    <rect x="430" y="1086" width="220" height="60" rx="14" fill="#f3ede2" stroke="#b9d6bb" stroke-width="4"/>
+    <rect id="win" x="430" y="1162" width="220" height="60" rx="14" fill="#d3e6d4" stroke="#183a2e" stroke-width="5"/>
+    <g id="btn"><rect x="430" y="1300" width="220" height="80" rx="40" fill="#c4235f"/>
+      <text id="btnt" x="540" y="1352" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="34" fill="#f3ede2">Book pickup</text></g>
+  </g>
+  <g id="tap"><circle cx="0" cy="0" r="34" fill="none" stroke="#c4235f" stroke-width="8"/></g>
+</svg>
+<svg class="abs stage" id="v1" viewBox="0 0 1080 1920" style="overflow:visible">
+  <rect x="560" y="860" width="300" height="600" rx="12" fill="#183a2e" stroke="#14251f" stroke-width="10"/>
+  <rect x="590" y="890" width="240" height="250" rx="8" fill="none" stroke="#2f5a4b" stroke-width="8"/>
+  <text x="710" y="1040" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="76" fill="#f3ede2">4B</text>
+  <circle cx="820" cy="1180" r="16" fill="#e8c27a" stroke="#14251f" stroke-width="5"/>
+  <rect x="200" y="1458" width="700" height="18" rx="9" fill="#c4235f"/>
+  <g id="sack"><g transform="translate(330 1460)">
+    <path d="M-110 -40 C-130 -150 -90 -230 -40 -250 L40 -250 C90 -230 130 -150 110 -40 C104 -8 70 0 0 0 C-70 0 -104 -8 -110 -40 Z" fill="#faf6ef" stroke="#14251f" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M-50 -250 C-60 -290 -30 -300 -14 -276 C0 -300 30 -296 34 -272 C52 -288 70 -270 54 -248 Z" fill="#faf6ef" stroke="#14251f" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M-46 -244 C-16 -232 20 -232 50 -244" stroke="#c4235f" stroke-width="10" stroke-linecap="round" fill="none"/>
+    <rect x="-56" y="-120" width="112" height="44" rx="10" fill="#183a2e" stroke="#14251f" stroke-width="5" transform="rotate(-6)"/>
+    <text x="0" y="-88" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="28" fill="#f3ede2" transform="rotate(-6)">LOADS</text>
+  </g></g>
+  <g id="lines" stroke="#183a2e" stroke-width="10" stroke-linecap="round"><path d="M130 1260 L40 1260 M150 1320 L20 1320 M130 1380 L60 1380"/></g>
+</svg>
+<div class="abs" id="wash" style="left:240px;top:820px;width:600px;height:600px"></div>
+<svg class="abs stage" id="v2" viewBox="0 0 1080 1920" style="overflow:visible"><g id="stk"></g><g id="spk"></g></svg>
+<svg class="abs stage" id="v3" viewBox="0 0 1080 1920" style="overflow:visible">
+  <rect x="560" y="860" width="300" height="600" rx="12" fill="#183a2e" stroke="#14251f" stroke-width="10"/>
+  <rect x="590" y="890" width="240" height="250" rx="8" fill="none" stroke="#2f5a4b" stroke-width="8"/>
+  <text x="710" y="1040" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="76" fill="#f3ede2">4B</text>
+  <circle cx="820" cy="1180" r="16" fill="#e8c27a" stroke="#14251f" stroke-width="5"/>
+  <rect x="200" y="1458" width="700" height="18" rx="9" fill="#c4235f"/>
+  <g id="stk2"></g>
+  <g id="chk"><circle cx="0" cy="0" r="56" fill="#b9d6bb" stroke="#14251f" stroke-width="8"/><path d="M-26 2 L-6 22 L28 -18" stroke="#14251f" stroke-width="13" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>
+</svg>
+<div class="abs bl" id="bl"></div>
+
+<script src="lib.js"></script>
+<script>
+const DUR = 10.0;
+const ST = [[1.2, 3.1], [3.1, 5.0], [5.0, 7.2], [7.2, 8.9]], END = 8.9, ZERO = 9.5;
+$('#wash').innerHTML = porthole('pw', 'wash');
+$('#pw').querySelector('.inside').innerHTML = `<g id="spin"><g transform="translate(300 300) scale(.55) translate(-200 -210)">${hoodieSVG('hd', '#c4235f').replace(/<svg[^>]*>/, '').replace('</svg>', '')}</g></g>`;
+$('#bl').innerHTML = bigLoadSVG('big');
+const big = $('#big');
+const FOLD = ['#f2a5c0', '#b9d6bb', '#f2e2d5', '#c4235f'];
+const folded = (cx, by, n, w = 300) => Array.from({ length: n }, (_, k) => `<rect x="${cx - w / 2}" y="${by - (k + 1) * 62}" width="${w}" height="64" rx="18" fill="${FOLD[k % 4]}" stroke="#14251f" stroke-width="8"/><path d="M${cx - w / 2 + 30} ${by - (k + 1) * 62 + 18} L${cx + w / 2 - 30} ${by - (k + 1) * 62 + 18}" stroke="#fff" stroke-width="6" stroke-linecap="round" opacity=".5"/>`).join('');
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  const cur = ST.findIndex(([a, b]) => t >= a && t < b);
+  // hook, kicker, steps, end
+  const hOut = E.in(prog(t, ST[0][0] - 0.2, 0.2));
+  put('#hook', { y: -hOut * 60, o: 1 - hOut });
+  const kIn = E.out(prog(t, ST[0][0], 0.3)), kOut = E.in(prog(t, END - 0.2, 0.2));
+  put('#kick', { o: kIn * (1 - kOut) });
+  ST.forEach(([a, b], i) => {
+    const qi = E.out(prog(t, a, 0.32)), qo = E.in(prog(t, b - 0.16, 0.16));
+    put('#st' + i, { y: (1 - qi) * 100 - qo * 100, o: qi * (1 - qo) * (t >= a ? 1 : 0) });
+  });
+  const eIn = E.out(prog(t, END - 0.05, 0.3));
+  put('#endt', { y: (1 - eIn) * 70, o: eIn });
+  const uIn = E.back(prog(t, END + 0.5, 0.4));
+  put('#url', { s: Math.max(0.001, uIn), o: prog(t, END + 0.5, 0.1) });
+  const fIn = E.out(prog(t, END + 0.7, 0.3));
+  put('#first', { o: fIn, y: (1 - fIn) * 20 });
+
+  // the 10-second timer (real time), hits 0 at ZERO
+  const n = Math.max(0, 10 - Math.floor(t * 10 / ZERO));
+  $('#tnum').textContent = n;
+  $('#ringp').setAttribute('stroke-dashoffset', 389.6 * clamp(t / ZERO));
+  const tick = (t * 10 / ZERO) % 1;
+  const tq = t < ZERO ? (tick < 0.15 ? Math.sin(tick / 0.15 * Math.PI) : 0) : Math.sin(prog(t, ZERO, 0.3) * Math.PI) * 2;
+  put('#timer', { s: 1 + 0.06 * tq, o: t < END ? 1 : 1 - E.in(prog(t, END, 0.2)) + (t >= ZERO ? 0 : 0), y: t >= END ? -E.in(prog(t, END, 0.2)) * 30 : 0 });
+  $('#timer').style.opacity = t < END ? 1 : 0;
+
+  // disc behind the visuals
+  put('#disc', { s: t < END ? 1 : 1 - E.in(prog(t, END, 0.25)) * 0.2, o: t < END ? 1 : 1 - E.in(prog(t, END, 0.25)) });
+
+  // 1: phone, a window gets picked, the button is tapped, "Booked"
+  const p0 = t - ST[0][0];
+  const on0 = cur === 0;
+  const ph = E.back(prog(p0, 0, 0.35));
+  $('#phone').setAttribute('transform', `translate(540 1170) scale(${Math.max(0.001, ph)}) translate(-540 -1170)`);
+  $('#v0').style.opacity = on0 ? 1 : 0;
+  const pick = p0 > 0.5;
+  $('#win').setAttribute('fill', pick ? '#183a2e' : '#d3e6d4');
+  const press = prog(p0, 1.0, 0.16);
+  const bs = press > 0 && press < 1 ? 1 - 0.08 * Math.sin(press * Math.PI) : 1;
+  $('#btn').setAttribute('transform', `translate(540 1340) scale(${bs}) translate(-540 -1340)`);
+  $('#btnt').textContent = p0 > 1.08 ? 'Booked!' : 'Book pickup';
+  const tp = p0 > 0.5 && p0 < 0.75 ? [540, 1192, prog(p0, 0.5, 0.25)] : p0 > 1.0 && p0 < 1.3 ? [540, 1340, prog(p0, 1.0, 0.3)] : null;
+  $('#tap').setAttribute('opacity', tp ? 1 - tp[2] : 0);
+  if (tp) $('#tap').setAttribute('transform', `translate(${tp[0]} ${tp[1]}) scale(${0.5 + tp[2] * 1.5})`);
+
+  // 2: bag at the door, then it zooms off (picked up)
+  const p1 = t - ST[1][0];
+  $('#v1').style.opacity = cur === 1 ? 1 : 0;
+  const drop = E.out(prog(p1, 0, 0.3)), sq = land(prog(p1, 0.3, 0.3));
+  const go = E.in(prog(p1, 1.05, 0.35));
+  $('#sack').setAttribute('transform', `translate(${-go * 900} ${lerp(-500, 0, drop)}) translate(330 1460) scale(${sq.sx} ${sq.sy}) rotate(${-go * 14}) translate(-330 -1460)`);
+  const ln = p1 > 1.1 && p1 < 1.6;
+  $('#lines').setAttribute('opacity', ln ? 1 - prog(p1, 1.1, 0.5) : 0);
+  $('#lines').setAttribute('transform', `translate(${280 - prog(p1, 1.1, 0.5) * 200} 0)`);
+
+  // 3: the wash spins, then a folded stack drops in
+  const p2 = t - ST[2][0];
+  const wIn = E.back(prog(p2, 0, 0.3)), wOut = E.in(prog(p2, 1.05, 0.2));
+  put('#wash', { s: Math.max(0.001, wIn * (1 - wOut)) * 0.95, o: cur === 2 && wOut < 1 ? 1 : 0 });
+  $('#spin').setAttribute('transform', `rotate(${p2 * 520} 300 300)`);
+  $('#pw').querySelector('.wave').setAttribute('transform', `translate(${-((p2 * 220) % 180)} ${Math.sin(p2 * 6) * 8})`);
+  $('#v2').style.opacity = cur === 2 ? 1 : 0;
+  const nf = Math.min(4, Math.floor(clamp((p2 - 1.15) / 0.6) * 4.999));
+  const lastLand = land(prog(p2, 1.15 + nf * 0.15, 0.25));
+  $('#stk').innerHTML = folded(540, 1460, nf);
+  $('#stk').setAttribute('transform', `translate(540 1460) scale(${lastLand.sx} ${lastLand.sy}) translate(-540 -1460)`);
+  $('#spk').innerHTML = p2 > 1.9 ? [[380, 1130], [720, 1160], [700, 1060]].map(([x, y], k) => { const q = prog(p2, 1.9 + k * 0.06, 0.35); return q < 1 ? `<path transform="translate(${x} ${y}) rotate(${q * 90}) scale(${Math.sin(q * Math.PI) * 1.6})" d="M0 -22 L6 -6 L22 0 L6 6 L0 22 L-6 6 L-22 0 L-6 -6 Z" fill="#e8c27a" stroke="#14251f" stroke-width="3"/>` : ''; }).join('') : '';
+
+  // 4: back at the door, folded, Big Load drops by with a wave
+  const p3 = t - ST[3][0];
+  $('#v3').style.opacity = cur === 3 ? 1 : 0;
+  const sd = E.out(prog(p3, 0, 0.3)), sq3 = land(prog(p3, 0.3, 0.3));
+  $('#stk2').innerHTML = folded(330, 1460, 4, 260);
+  $('#stk2').setAttribute('transform', `translate(0 ${lerp(-600, 0, sd)}) translate(330 1460) scale(${sq3.sx} ${sq3.sy}) translate(-330 -1460)`);
+  const ck = E.back(prog(p3, 0.55, 0.3));
+  $('#chk').setAttribute('transform', `translate(330 1120) scale(${Math.max(0.001, ck)})`);
+
+  // Big Load: hook and end card
+  const showBL = t < ST[0][0] || t >= END;
+  let y = 0, sx = 1, sy = 1, r = 0;
+  const bob = Math.sin(t * 3.4) * 0.015;
+  const blOut = t < END ? E.in(prog(t, ST[0][0] - 0.25, 0.25)) : 0;
+  if (t >= END) { const ip = prog(t, END - 0.05, 0.5), h = hop(ip, 220); y = h.y + lerp(700, 0, E.out(Math.min(1, ip * 2.2))); sx = h.sx; sy = h.sy; const l = land(prog(t, END + 0.45, 0.3)); sx *= l.sx; sy *= l.sy; }
+  put('#bl', { y: y + blOut * 600, sx: 1.25 * sx * (1 - bob), sy: 1.25 * sy * (1 + bob), o: showBL ? 1 : 0 });
+  blPose(big, { smile: 1, wave: t < 1.0 ? 50 * Math.sin(prog(t, 0.2, 0.7) * Math.PI) : 0, glint: t < 1.2 ? prog(t, 0.6, 0.35) : 0, sip: t > END + 0.8 ? E.inOut(prog(t, END + 0.8, 0.3)) : 0 });
+}
+seek(0);
+</script>
+</body></html>

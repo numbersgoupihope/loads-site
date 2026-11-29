@@ -1,0 +1,109 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Big Load texts his mom</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#183a2e}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#f3ede2;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#b9d6bb}
+.head{left:84px;top:262px;width:876px;height:120px;border-bottom:3px solid rgba(185,214,187,.35)}
+.av{position:absolute;left:0;top:4px;width:92px;height:92px;border-radius:50%;background:#f2a5c0;border:6px solid #14251f;box-sizing:border-box;overflow:hidden}
+.who{position:absolute;left:118px;top:2px;font-size:58px;font-weight:800;font-stretch:85%;letter-spacing:-.01em}
+.sub{position:absolute;left:120px;top:68px;font-size:28px;font-weight:600;letter-spacing:.12em;color:#b9d6bb}
+.view{left:84px;top:400px;width:876px;height:1150px;overflow:hidden}
+.b{position:absolute;max-width:820px;padding:26px 40px 30px;border-radius:48px;font-size:70px;font-weight:700;font-stretch:88%;line-height:1.08;box-sizing:border-box;white-space:nowrap}
+.b.in{left:0;background:#f3ede2;color:#14251f;border-bottom-left-radius:12px;transform-origin:0% 100%}
+.b.out{right:0;background:#c4235f;color:#f3ede2;border-bottom-right-radius:12px;transform-origin:100% 100%}
+.b.big{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal;font-size:128px;line-height:1;padding:18px 48px 32px}
+.b.wrap{white-space:normal}
+.typing{position:absolute;width:150px;height:96px;border-radius:46px;box-sizing:border-box}
+.typing i{position:absolute;top:38px;width:20px;height:20px;border-radius:50%;background:currentColor}
+.dim{left:0;top:0;width:1080px;height:1920px;background:#183a2e}
+.endt{left:84px;top:330px;transform-origin:0 50%}
+.endt b{display:block;font-size:176px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.endt .serif{display:block;font-size:168px;color:#f2a5c0;line-height:.92}
+.url{left:84px;top:800px;background:#f3ede2;color:#183a2e;border-radius:999px;padding:22px 42px;font-size:48px;font-weight:700;transform-origin:0 50%}
+.bl{left:330px;top:1060px;width:420px;height:500px;transform-origin:50% 100%}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs head"><div class="av"><svg viewBox="0 0 80 80" width="80" height="80"><circle cx="40" cy="34" r="16" fill="#f3ede2" stroke="#14251f" stroke-width="5"/><path d="M12 80 C14 58 66 58 68 80 Z" fill="#f3ede2" stroke="#14251f" stroke-width="5"/><path d="M22 30 C22 10 58 10 58 30 C52 22 30 22 22 30 Z" fill="#14251f"/></svg></div>
+  <div class="who">Mom</div><div class="sub">BIG LOAD'S PHONE</div></div>
+<div class="abs view" id="view"><div id="chat" style="position:absolute;left:0;top:0;width:876px"></div></div>
+
+<div class="abs dim" id="dim"></div>
+<div class="abs endt" id="endt"><b>Send this</b><span class="serif">to your mom.</span></div>
+<div class="abs url" id="url">loadspickup.com</div>
+<div class="abs bl" id="bl"></div>
+
+<script src="lib.js"></script>
+<script>
+const DUR = 10.5, END = 8.95, GAP = 26, VH = 1150;
+// [time it lands, side, html, extra class]
+const MSG = [
+  [0.0, 'in', 'did you do your<br>laundry??', ''],
+  [1.05, 'out', 'define "do"', ''],
+  [2.0, 'in', 'Big Load.', ''],
+  [2.7, 'in', 'did you wash it,<br>dry it and fold it', ''],
+  [3.85, 'out', 'I don\'t do chores.', ''],
+  [4.6, 'out', 'I do Loads.', 'big'],
+  [5.65, 'in', 'what does that<br>even mean', ''],
+  [6.7, 'out', 'they picked it up.<br>back tomorrow, folded', ''],
+  [8.0, 'in', '…can they do mine', ''],
+];
+const TYPE = 0.42; // typing dots show this long before each reply (not on the first one)
+$('#chat').innerHTML = MSG.map(([a, side, h, cls], i) =>
+  `<div class="b ${side} ${cls}" id="m${i}">${h}</div>` +
+  (i ? `<div class="typing" id="ty${i}" style="${side === 'in' ? 'left:0;background:#f3ede2;color:#9aa89f' : 'right:0;background:#c4235f;color:#f2a5c0'}"><i style="left:32px"></i><i style="left:65px"></i><i style="left:98px"></i></div>` : '')).join('');
+$('#bl').innerHTML = bigLoadSVG('big');
+const big = $('#big');
+let Y = null, OFF = null;
+function layout() {
+  Y = []; OFF = []; let y = 0;
+  MSG.forEach((m, i) => { Y.push(y); const h = $('#m' + i).offsetHeight; y += h + GAP; OFF.push(Math.max(0, y - GAP - VH + 10)); });
+}
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  layout();
+  // which message is the latest (counting its typing dots)
+  let k = 0;
+  MSG.forEach(([a], i) => { if (t >= a - (i ? TYPE : 0)) k = i; });
+  const startK = MSG[k][0] - (k ? TYPE : 0);
+  const off = lerp(k ? OFF[k - 1] : 0, OFF[k], E.out(prog(t, startK, 0.3)));
+  $('#chat').style.transform = `translateY(${-off}px)`;
+  MSG.forEach(([a, side], i) => {
+    const el = $('#m' + i);
+    el.style.top = Y[i] + 'px';
+    const q = i === 0 ? 1 : E.back(prog(t, a, 0.28));
+    el.style.opacity = t >= a ? 1 : 0;
+    el.style.transform = `scale(${Math.max(0.001, lerp(0.55, 1, q))})`;
+    if (i) {
+      const ty = $('#ty' + i), on = t >= a - TYPE && t < a;
+      ty.style.top = Y[i] + 'px'; ty.style.opacity = on ? 1 : 0;
+      ty.style.transform = `scale(${E.back(prog(t, a - TYPE, 0.18))})`;
+      ty.querySelectorAll('i').forEach((d, j) => { d.style.transform = `translateY(${-10 * Math.max(0, Math.sin((t * 9) - j * 0.9))}px)`; });
+    }
+  });
+  // punchline bubble does a little bounce after it lands
+  const pk = prog(t, MSG[5][0] + 0.3, 0.5);
+  if (pk > 0 && pk < 1) $('#m5').style.transform = `scale(${1 + 0.06 * Math.sin(pk * Math.PI * 2) * (1 - pk)}) rotate(${-3 * Math.sin(pk * Math.PI)}deg)`;
+  // last message: mom gives in, a tiny shake
+  const sh = prog(t, MSG[8][0] + 0.35, 0.4);
+  if (sh > 0 && sh < 1) $('#m8').style.transform = `translateX(${Math.sin(sh * 40) * 10 * (1 - sh)}px)`;
+
+  // end card
+  const d = E.inOut(prog(t, END, 0.35));
+  put('#dim', { o: d });
+  const eIn = E.out(prog(t, END + 0.15, 0.4));
+  put('#endt', { y: (1 - eIn) * 70, o: eIn });
+  const uIn = E.back(prog(t, END + 0.6, 0.45));
+  put('#url', { s: Math.max(0.001, uIn), o: prog(t, END + 0.6, 0.1) });
+  const ip = prog(t, END + 0.3, 0.55), h = hop(ip, 240), l = land(prog(t, END + 0.85, 0.3));
+  put('#bl', { y: h.y + lerp(900, 0, E.out(Math.min(1, ip * 1.6))), sx: 1.2 * h.sx * l.sx, sy: 1.2 * h.sy * l.sy, o: t >= END + 0.3 ? 1 : 0 });
+  blPose(big, { sip: E.inOut(prog(t, END + 1.0, 0.35)), smile: 1, glint: prog(t, END + 0.8, 0.35) < 1 ? prog(t, END + 0.8, 0.35) : 0 });
+}
+seek(0);
+</script>
+</body></html>

@@ -1,0 +1,131 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Which laundry pile are you?</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#183a2e}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#f3ede2;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#b9d6bb}
+.hook,.cta{left:84px;top:290px;transform-origin:0 50%}
+.hook b,.cta b{display:block;font-size:134px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.hook .serif,.cta .serif{display:block;font-size:170px;color:#f2a5c0;line-height:.92}
+.tile{width:420px;height:430px;background:#f3ede2;border:9px solid #14251f;border-radius:40px;box-sizing:border-box;overflow:hidden;transform-origin:50% 50%}
+.tile .num{position:absolute;left:22px;top:20px;width:76px;height:76px;border-radius:50%;background:#c4235f;color:#f3ede2;font-size:52px;font-weight:800;text-align:center;line-height:72px;border:5px solid #14251f;box-sizing:border-box;z-index:2}
+.tile .lab{position:absolute;left:0;right:0;bottom:0;height:84px;line-height:78px;background:#e6dccb;border-top:6px solid #14251f;text-align:center;color:#183a2e;font-size:40px;font-weight:800;font-stretch:85%;z-index:2}
+.tile svg{position:absolute;left:0;top:0}
+.ring{width:420px;height:430px;border:12px solid #f2a5c0;border-radius:46px;box-sizing:border-box;left:0;top:0;transform-origin:50% 50%}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs hook" id="hook"><b>Which laundry pile</b><span class="serif">are you?</span></div>
+<div class="abs cta" id="cta"><b>Comment</b><span class="serif">your number.</span></div>
+
+<div class="abs tile" id="t0" style="left:84px;top:640px"><div class="num">1</div><svg id="v0" viewBox="-40 -14 482 482" width="402" height="412"></svg><div class="lab">The chair</div></div>
+<div class="abs tile" id="t1" style="left:540px;top:640px"><div class="num">2</div><svg id="v1" viewBox="-40 -14 482 482" width="402" height="412"></svg><div class="lab">The floordrobe</div></div>
+<div class="abs tile" id="t2" style="left:84px;top:1106px"><div class="num">3</div><svg id="v2" viewBox="-40 -14 482 482" width="402" height="412"></svg><div class="lab">Clean, never folded</div></div>
+<div class="abs tile" id="t3" style="left:540px;top:1106px"><div class="num">4</div><div id="v3" style="position:absolute;left:0;top:0;width:402px;height:412px"></div><div class="lab">The bag at the door</div></div>
+<div class="abs ring" id="ring"></div>
+
+<script src="lib.js"></script>
+<script>
+const DUR = 10.0;
+const O = '#14251f';
+const HL = [[0.6, 2.2], [2.2, 3.8], [3.8, 5.4], [5.4, 7.0]];   // each tile's moment
+const CTA = [7.0, 9.4];
+const POS = [[84, 640], [540, 640], [84, 1106], [540, 1106]];
+const cloth = (x, y, w, h, c, r = 0) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${h / 2.4}" fill="${c}" stroke="${O}" stroke-width="6" transform="rotate(${r} ${x + w / 2} ${y + h / 2})"/>`;
+const sockS = (x, y, s, r) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M0 0 L40 0 L40 60 C40 68 46 72 54 74 C70 78 70 100 54 102 L10 102 C2 102 0 96 0 88 Z" fill="#f2a5c0" stroke="${O}" stroke-width="7" stroke-linejoin="round"/><path d="M0 16 L40 16" stroke="#faf6ef" stroke-width="8"/></g>`;
+const shirt = (x, y, s, r, c) => `<g transform="translate(${x} ${y}) rotate(${r}) scale(${s})"><path d="M-40 -40 L-14 -50 C-8 -40 8 -40 14 -50 L40 -40 L62 -14 L44 0 L36 -10 L36 48 L-36 48 L-36 -10 L-44 0 L-62 -14 Z" fill="${c}" stroke="${O}" stroke-width="7" stroke-linejoin="round"/></g>`;
+
+function chair(u) {   // u: seconds into its moment (or <0 when idle)
+  const f = u > 0 ? clamp((u - 0.25) / 0.35) : 0, sq = land(u > 0 ? (u - 0.6) / 0.3 : 0);
+  const dropY = lerp(-260, 0, E.in(f));
+  return `
+  <g transform="translate(0 0)">
+    <path d="M250 110 L262 300" stroke="#5b4636" stroke-width="18" stroke-linecap="round"/>
+    <path d="M120 300 L112 370 M250 300 L262 370 M150 300 L146 360" stroke="#5b4636" stroke-width="16" stroke-linecap="round"/>
+    <rect x="104" y="284" width="170" height="26" rx="10" fill="#7a5d47" stroke="${O}" stroke-width="6"/>
+    <g transform="translate(190 300) scale(${sq.sx} ${sq.sy}) translate(-190 -300)">
+      ${cloth(96, 240, 190, 56, '#b9d6bb', -4)}${cloth(110, 196, 170, 54, '#f2a5c0', 6)}${cloth(124, 156, 150, 50, '#f2e2d5', -8)}
+      ${cloth(226, 130, 70, 150, '#c4235f', 10)}${sockS(150, 130, .55, -30)}
+    </g>
+    ${u > 0.25 ? shirt(200, 150 + dropY * (f < 1 ? 1 : 0) - (f >= 1 ? 6 : 0), .9, f < 1 ? lerp(-40, 8, f) : 8, '#e8c27a') : ''}
+  </g>`;
+}
+function floor(u) {
+  const f = u > 0 ? clamp((u - 0.2) / 0.4) : 0;
+  const hx = lerp(460, 210, E.out(f)), hy = lerp(80, 250, f) - Math.sin(f * Math.PI) * 120;
+  const puff = u > 0 ? clamp((u - 0.6) / 0.5) : 0;
+  return `
+    <path d="M0 330 L402 330" stroke="#d9cfbf" stroke-width="8"/>
+    ${cloth(70, 280, 260, 60, '#2c5f55', 0)}${cloth(100, 240, 200, 56, '#f2a5c0', -6)}${cloth(130, 205, 150, 50, '#b9d6bb', 8)}
+    ${sockS(190, 150, .7, 20)}${sockS(90, 270, .55, -70)}
+    ${u > 0.2 ? shirt(hx, hy, .95, lerp(200, -10, f), '#c4235f') : ''}
+    ${puff > 0 && puff < 1 ? [-1, 1].map(d => `<circle cx="${200 + d * (70 + puff * 60)}" cy="${300 - puff * 30}" r="${16 * (1 - puff) + 4}" fill="#d9cfbf" opacity="${1 - puff}"/>`).join('') : ''}`;
+}
+function basket(u) {
+  const tip = u > 0 ? E.out(clamp((u - 0.3) / 0.4)) : 0;
+  const tw = u > 0 ? Math.sin(u * 9) : 0;
+  const stars = [[90, 120], [320, 140], [300, 70]].map(([x, y], k) => {
+    const q = u > 0 ? (u * 1.6 + k * 0.33) % 1 : 0;
+    return `<path transform="translate(${x} ${y}) scale(${Math.sin(q * Math.PI) * 1.1})" d="M0 -18 L5 -5 L18 0 L5 5 L0 18 L-5 5 L-18 0 L-5 -5 Z" fill="#e8c27a" stroke="${O}" stroke-width="3"/>`;
+  }).join('');
+  return `
+    ${cloth(120, 150, 170, 60, '#faf6ef', -6)}${cloth(100, 190, 200, 60, '#b9d6bb', 5)}${cloth(130, 120, 130, 50, '#f2a5c0', -10)}
+    <g transform="rotate(${tip * 28} 300 230)">${cloth(250, 170, 120, 46, '#c4235f', 20)}</g>
+    <path d="M84 230 L318 230 L296 350 C294 360 286 366 276 366 L126 366 C116 366 108 360 106 350 Z" fill="#e3cbb8" stroke="${O}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M100 262 L302 262 M106 296 L296 296 M112 330 L290 330" stroke="#c9a98e" stroke-width="7"/>
+    <rect x="74" y="220" width="254" height="22" rx="10" fill="#e3cbb8" stroke="${O}" stroke-width="7"/>
+    ${stars}`;
+}
+
+$('#v3').innerHTML = `<svg viewBox="-40 -14 482 482" width="402" height="402" style="position:absolute;left:0;top:0">
+  <rect x="210" y="70" width="150" height="270" rx="10" fill="#183a2e" stroke="${O}" stroke-width="8"/>
+  <circle cx="336" cy="210" r="9" fill="#e8c27a"/><text x="285" y="128" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="40" fill="#f3ede2">4B</text>
+  <rect x="30" y="336" width="342" height="12" rx="6" fill="#c4235f"/></svg>
+  <div id="blw" style="position:absolute;left:-84px;top:-200px;width:420px;height:500px;transform-origin:50% 100%"></div>
+  <svg id="chk" viewBox="0 0 120 120" width="120" height="120" style="position:absolute;left:250px;top:60px;overflow:visible"><circle cx="60" cy="60" r="50" fill="#b9d6bb" stroke="${O}" stroke-width="7"/><path d="M36 62 L54 80 L86 42" stroke="${O}" stroke-width="12" fill="none" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
+$('#blw').innerHTML = bigLoadSVG('big');
+const big = $('#big');
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  // headline swaps to the CTA and back (loop: last frame = first frame)
+  // one headline at a time: hook out, CTA in, CTA out, hook back in (fully back before the loop point)
+  const hOut = E.in(prog(t, CTA[0] - 0.2, 0.2)), hBack = E.out(prog(t, CTA[1] + 0.22, 0.25));
+  const cIn = E.out(prog(t, CTA[0], 0.28)), cOut = E.in(prog(t, CTA[1], 0.22));
+  const hk = t < CTA[1] ? 1 - hOut : hBack;
+  put('#hook', { o: hk, y: t < CTA[1] ? -hOut * 50 : (1 - hBack) * 50 });
+  put('#cta', { o: cIn * (1 - cOut), y: (1 - cIn) * 50 - cOut * 50 });
+  // active tile
+  let act = -1; HL.forEach(([a, b], i) => { if (t >= a && t < b) act = i; });
+  [0, 1, 2, 3].forEach(i => {
+    const [a, b] = HL[i];
+    const up = E.back(prog(t, a, 0.3)) * (1 - E.inOut(prog(t, b - 0.2, 0.2)));
+    const ctaPulse = t >= CTA[0] && t < CTA[1] ? 0.04 * Math.sin((t - CTA[0]) * 8 - i * 0.8) * Math.sin(prog(t, CTA[0], CTA[1] - CTA[0]) * Math.PI) : 0;
+    put('#t' + i, { s: 1 + 0.06 * up + ctaPulse, r: act === i ? Math.sin((t - a) * 10) * 1.2 * (1 - prog(t, a, 0.8)) : 0 });
+    const u = t >= a && t < b ? t - a : -1;
+    if (i === 0) $('#v0').innerHTML = chair(u);
+    if (i === 1) $('#v1').innerHTML = floor(u);
+    if (i === 2) $('#v2').innerHTML = basket(u);
+  });
+  // highlight ring follows the active tile
+  if (act >= 0) {
+    const [a] = HL[act], q = E.back(prog(t, a, 0.3));
+    const up = 1 + 0.06 * q * (1 - E.inOut(prog(t, HL[act][1] - 0.2, 0.2)));
+    put('#ring', { x: POS[act][0], y: POS[act][1], s: up * lerp(1.3, 1, E.out(prog(t, a, 0.25))), o: Math.min(1, prog(t, a, 0.1)) * (1 - E.in(prog(t, HL[act][1] - 0.15, 0.15))) });
+  } else put('#ring', { o: 0 });
+  // tile 4: Big Load at his door, sips, a check pops when it's his turn
+  const u4 = t - HL[3][0];
+  const hp4 = u4 > 0 && u4 < 1.6 ? hop(clamp(u4 / 0.5), 70) : { y: 0, sx: 1, sy: 1 };
+  const bob = Math.sin(t * 3.4) * 0.015;
+  put('#blw', { y: hp4.y, sx: 0.5 * hp4.sx * (1 - bob), sy: 0.5 * hp4.sy * (1 + bob) });
+  blPose(big, { smile: 1, sip: u4 > 0.6 && u4 < 1.6 ? E.inOut(clamp((u4 - 0.6) / 0.3)) * (1 - E.inOut(clamp((u4 - 1.3) / 0.25))) : 0, glint: u4 > 0.3 && u4 < 0.7 ? (u4 - 0.3) / 0.4 : 0, wave: u4 > 0 && u4 < 1.6 ? 40 * Math.sin(clamp(u4 / 0.9) * Math.PI) : 0 });
+  const ck = u4 > 0.45 && u4 < 1.6 ? E.back(clamp((u4 - 0.45) / 0.3)) * (1 - E.in(clamp((u4 - 1.35) / 0.2))) : 0;
+  put('#chk', { s: Math.max(0.001, ck), o: ck > 0.001 ? 1 : 0 });
+}
+seek(0);
+</script>
+</body></html>

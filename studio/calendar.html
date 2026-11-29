@@ -1,0 +1,132 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Your Saturday vs. laundry</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.hook{left:84px;top:290px;transform-origin:0 50%}
+.hook b{display:block;font-size:160px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.hook .serif{display:block;font-size:180px;color:#c4235f;line-height:.92}
+.endt{left:84px;top:290px;transform-origin:0 50%}
+.endt b{display:block;font-size:160px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.endt .serif{display:block;font-size:150px;color:#c4235f;line-height:.92}
+.url{left:84px;top:604px;background:#183a2e;color:#f3ede2;border-radius:999px;padding:18px 36px;font-size:44px;font-weight:700;transform-origin:0 50%}
+.cal{left:84px;top:730px;width:876px;height:830px;background:#faf6ef;border:9px solid #14251f;border-radius:44px;box-sizing:border-box;overflow:hidden;box-shadow:14px 16px 0 rgba(20,37,31,.12)}
+.ch{position:absolute;z-index:3;left:0;top:0;right:0;height:112px;border-bottom:6px solid #14251f;background:#f3ede2}
+.ch .d{position:absolute;left:36px;top:18px;font-size:30px;font-weight:700;letter-spacing:.16em;color:#c4235f}
+.ch .dd{position:absolute;left:36px;top:50px;font-size:50px;font-weight:800;font-stretch:85%}
+.fun{position:absolute;right:30px;top:28px;padding:10px 24px;border-radius:999px;background:#183a2e;color:#f3ede2;font-size:34px;font-weight:800;letter-spacing:.06em;transform-origin:50% 50%}
+.hr{position:absolute;left:0;right:0;height:0;border-top:3px solid #e3dccf}
+.hl{position:absolute;left:22px;width:90px;font-size:26px;font-weight:700;color:#7d8f86;text-align:right}
+.ev{position:absolute;left:140px;width:690px;border:6px solid #14251f;border-radius:20px;box-sizing:border-box;padding:0 26px;display:flex;align-items:center;font-size:40px;font-weight:800;font-stretch:88%;overflow:hidden;transform-origin:50% 100%}
+.ev small{font-size:26px;font-weight:700;margin-left:auto;opacity:.75;letter-spacing:.04em}
+.ev.l{background:#183a2e;color:#f3ede2;border-color:#14251f}
+.ev.p{background:#c4235f;color:#f3ede2}
+.bl{left:600px;top:1100px;width:420px;height:500px;transform-origin:50% 100%}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs hook" id="hook"><b>Your Saturday</b><span class="serif">vs. laundry.</span></div>
+<div class="abs endt" id="endt"><b>Get it</b><span class="serif">back.</span></div>
+<div class="abs url" id="url">loadspickup.com</div>
+
+<div class="abs cal" id="cal">
+  <div class="ch"><div class="d">SATURDAY</div><div class="dd">Your day</div><div class="fun" id="fun">FUN LEFT: 4</div></div>
+  <div id="grid"></div><div id="evs"></div>
+</div>
+<div class="abs bl" id="bl"></div>
+
+<script src="lib.js"></script>
+<script>
+const DUR = 11.0;
+const Y0 = 132, HH = 66;                         // grid top inside the card, px per hour (10am..8pm)
+const yOf = h => Y0 + (h - 10) * HH;
+const lab = h => (h > 12 ? h - 12 : h) + (h >= 12 ? 'pm' : 'am');
+$('#grid').innerHTML = Array.from({ length: 10 }, (_, i) => `<div class="hr" style="top:${yOf(10 + i)}px"></div><div class="hl" style="top:${yOf(10 + i) + 6}px">${lab(10 + i)}</div>`).join('');
+// fun plans and the laundry that eats them
+const FUN = [['Brunch', 11, 12.5, '#f2a5c0'], ['Beach', 13, 16, '#b9d6bb'], ['Nap', 16.5, 17.5, '#f2e2d5'], ['Dinner', 19, 19.95, '#f2a5c0']];
+const LAU = [['Sort it', 10, 11], ['Wash', 11, 12.5], ['Wait for a dryer', 12.5, 14], ['Dry', 14, 15.5], ['Fold', 15.5, 17], ['Find the other sock', 17, 18.5], ['Put it all away', 18.5, 19.9]];
+const SLAM = LAU.map((_, i) => 1.45 + i * 0.7);     // each laundry block lands here
+const KNOCK = [0, 2, 4, 6];                         // which slam knocks out each fun block
+const GULP = 7.75, BACK = 8.75, END = 9.35;
+const icon = { 'Brunch': '11am', 'Beach': '1pm', 'Nap': '4:30', 'Dinner': '7pm' };
+$('#evs').innerHTML =
+  FUN.map(([n, a, b, c], i) => `<div class="ev" id="f${i}" style="top:${yOf(a)}px;height:${(b - a) * HH}px;background:${c}">${n}<small>${icon[n]}</small></div>`).join('') +
+  LAU.map(([n, a, b], i) => `<div class="ev l" id="l${i}" style="top:${yOf(a)}px;height:${(b - a) * HH}px">${n}</div>`).join('') +
+  `<div class="ev p" id="pk" style="top:${yOf(10)}px;height:${0.8 * HH}px;font-size:34px">Loads pickup<small>leave the bag out</small></div>`;
+$('#bl').innerHTML = bigLoadSVG('big');
+const big = $('#big');
+// Big Load's open top in page px, for the gulp (scale .8, origin bottom center at 810,1600)
+const BLS = 0.8;
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  // headline: hook, then end line
+  const hOut = E.in(prog(t, END - 0.2, 0.2));
+  put('#hook', { y: -hOut * 60, o: 1 - hOut });
+  const eIn = E.out(prog(t, END, 0.4));
+  put('#endt', { y: (1 - eIn) * 70, o: eIn });
+  const uIn = E.back(prog(t, END + 0.45, 0.45));
+  put('#url', { s: Math.max(0.001, uIn), o: prog(t, END + 0.45, 0.1) });
+
+  // camera shake on each slam
+  let shake = 0;
+  SLAM.forEach(s => { if (t >= s && t - s < 0.22) shake = Math.sin((t - s) * 80) * 10 * (1 - (t - s) / 0.22); });
+  $('#cal').style.transform = `translate(${shake}px, ${Math.abs(shake) * 0.5}px)`;
+
+  // fun count
+  let fun = 4; KNOCK.forEach(k => { if (t >= SLAM[k]) fun--; });
+  if (t >= BACK) fun = Math.min(4, Math.floor(prog(t, BACK, 0.6) * 4.999));
+  $('#fun').textContent = 'FUN LEFT: ' + fun;
+  const fp = Math.max(...KNOCK.map(k => { const q = prog(t, SLAM[k], 0.3); return q > 0 && q < 1 ? Math.sin(q * Math.PI) : 0; }), t >= BACK ? Math.sin(prog(t, BACK + 0.55, 0.3) * Math.PI) : 0);
+  $('#fun').style.background = fun === 0 ? '#c4235f' : '#183a2e';
+  $('#fun').style.transform = `scale(${1 + 0.25 * fp})`;
+
+  // laundry blocks drop in, then get gulped by Big Load
+  LAU.forEach(([n, a, b], i) => {
+    const el = $('#l' + i), s = SLAM[i];
+    const fall = E.in(prog(t, s - 0.22, 0.22)), sq = land(prog(t, s, 0.3));
+    let x = 0, y = lerp(-900, 0, fall), sc = 1, r = 0, o = t >= s - 0.22 ? 1 : 0;
+    // gulp: fly to Big Load's bag
+    const g = E.in(prog(t, GULP + i * 0.07, 0.32));
+    if (g > 0) { const topY = yOf(a) + 730, tx = 810, ty = 1600 - 400 * BLS; x = lerp(0, tx - 84 - 140 - 345, g); y = lerp(0, ty - topY, g); sc = lerp(1, 0.08, g); r = g * 200; if (g >= 1) o = 0; }
+    el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg) scale(${sc * sq.sx}, ${sc * sq.sy})`;
+    el.style.opacity = o;
+  });
+  // fun blocks get knocked off to the right, then drop back in
+  FUN.forEach(([n, a, b], i) => {
+    const el = $('#f' + i), s = SLAM[KNOCK[i]];
+    const k = prog(t, s, 0.5);
+    let x = k * 900, y = -Math.sin(k * Math.PI) * 160 + k * k * 300, r = k * 50;
+    let o = k < 1 ? 1 : 0;
+    if (t >= BACK) {
+      const d = prog(t, BACK + i * 0.12, 0.3), sq = land(prog(t, BACK + i * 0.12 + 0.3, 0.3));
+      x = 0; r = 0; y = lerp(-900, 0, E.in(d)); o = t >= BACK + i * 0.12 ? 1 : 0;
+      el.style.transform = `translate(${x}px, ${y}px) scale(${sq.sx}, ${sq.sy})`; el.style.opacity = o; return;
+    }
+    el.style.transform = `translate(${x}px, ${y}px) rotate(${r}deg)`;
+    el.style.opacity = o;
+  });
+  // the single pickup block (it sits where "Sort it" was, then Brunch drops back after it)
+  const pk = E.back(prog(t, BACK - 0.15, 0.35));
+  $('#pk').style.opacity = t >= BACK - 0.15 ? 1 : 0;
+  $('#pk').style.transform = `scale(${Math.max(0.001, pk)})`;
+  $('#pk').style.width = '690px';
+
+  // Big Load: hops in, opens wide, gulps the laundry, hops off with it
+  const inP = prog(t, GULP - 0.55, 0.5), outP = prog(t, BACK + 0.1, 0.6);
+  const hIn = hop(inP, 200), hOutp = hop(outP, 220);
+  let bx = lerp(600, 0, E.out(inP)) + lerp(0, 700, E.in(outP)), by = hIn.y + hOutp.y;
+  let sx = hIn.sx * hOutp.sx, sy = hIn.sy * hOutp.sy;
+  const gp = Math.max(...LAU.map((_, i) => { const q = prog(t, GULP + i * 0.07 + 0.28, 0.2); return q > 0 && q < 1 ? Math.sin(q * Math.PI) : 0; }));
+  sx *= 1 + 0.1 * gp; sy *= 1 - 0.1 * gp;
+  put('#bl', { x: bx, y: by, sx: BLS * sx, sy: BLS * sy, r: outP > 0 ? outP * 25 : 0, o: t >= GULP - 0.55 && outP < 1 ? 1 : 0 });
+  blPose(big, { smile: 1, wave: t > GULP && t < BACK ? 50 * Math.sin(prog(t, GULP, 0.7) * Math.PI) : 0, glint: prog(t, GULP + 0.6, 0.35) });
+}
+seek(0);
+</script>
+</body></html>
