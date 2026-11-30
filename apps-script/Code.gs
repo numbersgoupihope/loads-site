@@ -35,7 +35,17 @@ const BOOKING_HEADERS = [
   'subscriber',
   'pickup_window', 'dropoff_label', 'dropoff_window', 'wash_temp', 'on_the_way_at',
   'eta_at', 'eta_stage', 'canceled_at', 'canceled_from', 'needs_yes', 'confirmed_at', 'form_seconds', 'no_show_at',
-  'order_type', 'return_method'
+  'order_type', 'return_method',
+  'claimed_by', 'claim_job', 'claimed_at', 'ready_at', 'staff_log'
+];
+
+// Staff logins live in the "Staff" tab: one row per person with their own PIN. Managers can
+// move any order and see Sales. Dimitri types the PINs into the sheet himself; they never leave it.
+const STAFF_HEADERS = ['name', 'pin', 'role', 'active'];
+const STAFF_SEED = [
+  ['Dimitri', 'manager'], ['Mick', 'manager'],
+  ['Elizabeth', 'staff'], ['George', 'staff'], ['Jader', 'staff'], ['Carlos', 'staff'],
+  ['Areli', 'staff'], ['Jazmin', 'staff'], ['Mariela', 'staff']
 ];
 
 // Loads Weekly sign-ups from the website. Square keeps the subscription itself.
@@ -191,13 +201,29 @@ function times_(r) {
 
 /* ---------------- staff page ---------------- */
 
+// Actions that change an order. Staff can only change an order nobody else is working on
+// (or take it over on purpose); managers can change anything.
+const STAFF_CHANGES = { set_stage: 1, set_weight: 1, set_paid: 1, eta: 1, cancel: 1, uncancel: 1, confirmed: 1, no_show: 1, send_bill: 1, claim: 1, release: 1, ready: 1 };
+// Doing one of these also claims the order for whoever did it.
+const STAFF_CLAIMS = { set_stage: 1, set_weight: 1, eta: 1, send_bill: 1, claim: 1 };
+
 function staff_(req) {
-  if (!STAFF_PIN || String(req.pin) !== String(STAFF_PIN)) return { ok: false, error: 'pin' };
+  const me = who_(req.pin);
+  if (!me) return { ok: false, error: 'pin' };
+  if (me.dup) return { ok: false, error: 'pin_dup' };
   const lock = LockService.getScriptLock();
   lock.tryLock(10000);
   try {
     sheet_('Bookings', BOOKING_HEADERS);                  // adds any new columns to an older sheet
-    let error = '', message = '', bill = null, eta = null;
+    let error = '', message = '', bill = null, eta = null, by = '';
+    if (STAFF_CHANGES[req.action] && req.id) {
+      const g = gate_(req, me);
+      if (g) { error = g.error; by = g.by || ''; }
+    }
+    if (req.action === 'sales' && me.role !== 'manager') error = 'manager';
+    if (error) req = { action: 'list' };                    // refused: just send back the current list
+    if (req.action === 'release') release_(req.id);
+    if (req.action === 'ready') ready_(req.id);
     if (req.action === 'list') syncPaid_();
     if (req.action === 'set_stage') error = setStage_(req.id, req.stage) || '';
     if (req.action === 'set_weight') setWeight_(req.id, req.weight_lbs, req.order_total);
@@ -222,10 +248,12 @@ function staff_(req) {
         error = 'square'; message = String(e && e.message || e);
       }
     }
-    const out = { ok: !error, orders: list_() };
+    if (!error && STAFF_CHANGES[req.action] && req.id) logAction_(req, me);
+    const out = { ok: !error, orders: list_(), me: { name: me.name, role: me.role, shared: !!me.shared } };
     if (req.action === 'history') out.history = history_();
     if (req.action === 'sales') out.sales = sales_();
     if (error) out.error = error;
+    if (by) out.by = by;
     if (message) out.message = message;
     if (bill) out.bill = bill;
     if (eta) out.eta = eta;
@@ -299,7 +327,9 @@ function checkHealth() {
   lines.push('Google Maps drive time: ' + (drive ? 'OK (' + Math.round(drive / 60) + ' min store to store)' : 'FAILED'));
   lines.push('Email: ' + MailApp.getRemainingDailyQuota() + ' alert emails left today');
   const props = PropertiesService.getScriptProperties();
-  lines.push('Staff PIN set: ' + (STAFF_PIN ? 'yes' : 'NO'));
+  lines.push('Shared staff PIN set: ' + (STAFF_PIN ? 'yes' : 'no'));
+  const st = staffTable_(), ppl = st ? st.rows.filter(function (r) { return String(r.name || '').trim(); }) : [];
+  lines.push('Staff logins: ' + ppl.filter(function (r) { return String(r.pin).trim() !== ''; }).length + ' of ' + ppl.length + ' have a PIN');
   if (!props.getProperty('SQUARE_TOKEN')) lines.push('Square: NO KEY SAVED');
   else {
     try { const loc = sq_('get', '/locations/' + SQUARE_LOCATION).location; lines.push('Square: OK (' + loc.name + ', ' + loc.status + ')'); }
@@ -392,6 +422,7 @@ function setStage_(id, stage) {
   const updates = { stage: stage, stage_updated_at: now };
   if (i > 0 && !r[stage + '_at']) updates[stage + '_at'] = now;
   STAGES.slice(i + 1).forEach(function (s) { updates[s + '_at'] = ''; });   // stepping back clears later stages
+  if (i < STAGES.indexOf('folding')) updates.ready_at = '';                  // back before folding: not ready to go
   write_(t, r, updates);
 }
 
@@ -518,8 +549,112 @@ function staffRow_(t, r, tz) {
         subscriber: String(r.subscriber) === 'yes', plan_extra: String(r.subscriber) === 'yes' && extraPickup_(t, r),
         updated: iso_(r.stage_updated_at),
         booked_at: iso_(r.received_at), delivered_at: iso_(r.delivered_at), canceled_at: iso_(r.canceled_at),
-        no_show: !!r.no_show_at
+        no_show: !!r.no_show_at,
+        job: job_(r), claimed_by: activeClaim_(r), claimed_at: activeClaim_(r) ? iso_(r.claimed_at) : '',
+        ready: !!r.ready_at, log: readLog_(r)
       };
+}
+
+/* ---------------- staff logins, claims and the order history ---------------- */
+
+// Who is this PIN? Looks it up in the Staff tab. The old shared STAFF_PIN still works as a
+// manager login until a manager has a PIN of their own in the tab; then it stops working.
+function who_(pin) {
+  const p = String(pin == null ? '' : pin).trim();
+  if (!/^\d{4,8}$/.test(p)) return null;
+  const t = staffTable_();
+  const norm = function (v) { return String(v == null ? '' : v).trim().replace(/^0+(?=\d)/, ''); };
+  const people = (t ? t.rows : []).filter(function (r) {
+    return String(r.name || '').trim() && String(r.active || 'yes').trim().toLowerCase() !== 'no';
+  });
+  const hits = people.filter(function (r) { return String(r.pin).trim() !== '' && norm(r.pin) === norm(p); });
+  if (hits.length > 1) return { dup: true };
+  if (hits.length === 1) return { name: String(hits[0].name).trim(), role: /manager/i.test(String(hits[0].role)) ? 'manager' : 'staff' };
+  const managerHasPin = people.some(function (r) { return /manager/i.test(String(r.role)) && String(r.pin).trim() !== ''; });
+  if (STAFF_PIN && !managerHasPin && p === String(STAFF_PIN)) return { name: 'Shared login', role: 'manager', shared: true };
+  return null;
+}
+
+// The Staff tab, made (with everyone's name and no PINs) the first time it's needed.
+function staffTable_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  if (!ss.getSheetByName('Staff')) {
+    const sh = sheet_('Staff', STAFF_HEADERS);
+    try { sh.getRange('B:B').setNumberFormat('@'); } catch (e) {}   // keep PINs like 0420 as typed
+    STAFF_SEED.forEach(function (p) { sh.appendRow([p[0], '', p[1], 'yes']); });
+    sh.getRange(1, 6, 1, 1).setValues([['Each person types their own 4 to 8 digit PIN in column B (no two the same). role: manager or staff. active: no locks someone out.']]);
+  }
+  return table_('Staff');
+}
+
+// Whose turn is it? 'pickup' (driver brings it in), 'store' (counter: wash, dry, fold, weigh,
+// bill), 'delivery' (driver takes it back), or '' when the order is finished.
+function job_(r) {
+  const stage = String(r.stage || 'booked');
+  const drop = String(r.order_type) === 'dropoff', collect = drop && String(r.return_method) === 'store';
+  if (stage === 'canceled' || stage === 'delivered') return '';
+  if (stage === 'booked') return drop ? 'store' : 'pickup';
+  if (stage === 'on_the_way' || stage === 'picked_up') return 'pickup';
+  if (stage === 'out_for_delivery') return collect ? 'store' : 'delivery';
+  if (stage === 'folding' && !collect && r.ready_at) return 'delivery';
+  return 'store';
+}
+
+// A claim only counts for the job it was made for: when the driver drops a bag at the store,
+// their claim ends by itself and the order is open for whoever washes it.
+function activeClaim_(r) {
+  const j = job_(r);
+  return j && r.claimed_by && String(r.claim_job) === j ? String(r.claimed_by) : '';
+}
+
+// May this person do this to the order? Claims it for them when it's theirs to take.
+function gate_(req, me) {
+  const t = table_('Bookings');
+  const r = t && find_(t, req.id);
+  if (!r) return null;
+  const j = job_(r), holder = activeClaim_(r), boss = me.role === 'manager';
+  if (req.action === 'release') return holder && holder !== me.name && !boss ? { error: 'claimed', by: holder } : null;
+  if (holder && holder !== me.name && !boss && !req.takeover) return { error: 'claimed', by: holder };
+  const claimIt = j && holder !== me.name && (req.action === 'claim' || (!boss && STAFF_CLAIMS[req.action]));
+  if (claimIt) {
+    write_(t, r, { claimed_by: me.name, claim_job: j, claimed_at: new Date() });
+    addLog_(req.id, me.name, holder ? 'took over from ' + holder : 'claim:' + j);
+  }
+  return null;
+}
+
+function release_(id) {
+  const t = table_('Bookings'), r = t && find_(t, id);
+  if (r) write_(t, r, { claimed_by: '', claim_job: '', claimed_at: '' });
+}
+
+// Folded and bagged: hand it to the drivers. Ends the counter's claim.
+function ready_(id) {
+  const t = table_('Bookings'), r = t && find_(t, id);
+  if (r) write_(t, r, { ready_at: new Date(), claimed_by: '', claim_job: '', claimed_at: '' });
+}
+
+// What each person did to an order, newest last: [[time, who, what], ...]
+function readLog_(r) {
+  try { const v = JSON.parse(String(r.staff_log || '[]')); return Array.isArray(v) ? v.slice(-40) : []; } catch (e) { return []; }
+}
+function addLog_(id, who, what) {
+  const t = table_('Bookings'), r = t && find_(t, id);
+  if (!r) return;
+  const log = readLog_(r);
+  log.push([new Date().toISOString(), who, what]);
+  write_(t, r, { staff_log: JSON.stringify(log.slice(-60)) });
+}
+function logAction_(req, me) {
+  const a = req.action;
+  const what = a === 'set_stage' ? 'stage:' + req.stage
+    : a === 'eta' ? 'stage:' + (req.stage === 'out_for_delivery' ? 'out_for_delivery' : 'on_the_way')
+    : a === 'set_weight' ? (Number(req.weight_lbs) > 0 ? 'weighed ' + Number(req.weight_lbs) + ' lb' : 'cleared the weight')
+    : a === 'set_paid' ? (req.paid === true || req.paid === 'true' ? 'marked paid' : 'marked not paid')
+    : a === 'send_bill' ? 'sent the bill' : a === 'cancel' ? 'canceled' : a === 'uncancel' ? 'un-canceled'
+    : a === 'no_show' ? 'no-show' : a === 'confirmed' ? (req.on === false ? 'undid YES' : 'got their YES')
+    : a === 'release' ? 'let go' : a === 'ready' ? 'ready' : '';
+  if (what) addLog_(req.id, me.name, what);
 }
 
 /* ---------------- sheet helpers ---------------- */

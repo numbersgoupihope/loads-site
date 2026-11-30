@@ -164,26 +164,50 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
 .invbody .brow{font-size:14px}
 .invbody .brow>span{font-weight:400;color:var(--muted);text-align:left}
 .invbody .brow>div{text-align:right}
+.who{max-width:720px;margin:8px auto 0;font-size:14px;color:#cfe0d3}
+.who b{color:#f3ede2;font-weight:650}
+.who button{background:none;border:none;color:#cfe0d3;text-decoration:underline;font-size:14px;cursor:pointer;padding:0}
+.sec{display:flex;align-items:baseline;justify-content:space-between;margin:22px 4px 10px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--ink)}
+.sec:first-child{margin-top:4px}
+.sec span{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none;color:var(--muted)}
+.sec.mine{color:var(--cta)}
+.sub{margin:14px 4px 8px;font-size:13px;font-weight:650;color:var(--muted)}
+.order.mine{box-shadow:0 0 0 2px var(--cta),0 1px 2px rgba(24,58,46,.06)}
+.chip.late{background:#fde2e2;color:#991b1b}
+.chip.soon{background:#fff1c2;color:#7a4b00}
+.chip.who{background:#e6ece8;color:var(--ink)}
+.need{margin:10px 0 0;font-size:15px;font-weight:600}
+.claimline{margin:12px 0 0;font-size:15px}
+details.others>summary{cursor:pointer;list-style:none;margin:22px 4px 10px;font-size:15px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+details.others>summary::-webkit-details-marker{display:none}
+details.others>summary span{font-size:13px;font-weight:600;letter-spacing:0;text-transform:none}
+details.hist{margin-top:10px;font-size:14px}
+details.hist summary{cursor:pointer;color:var(--muted)}
+details.hist ol{margin:6px 0 0;padding-left:18px;color:var(--muted)}
+details.hist li{margin:2px 0}
+details.hist li b{color:var(--ink);font-weight:600}
+.demopick{margin-left:6px;font:inherit}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
 <div class="hrow"><h1>Today's loads</h1><div style="display:flex;gap:8px"><button class="ghost" type="button" data-get-app hidden>Get app</button><button class="ghost" id="refresh" type="button">Refresh</button></div></div>
-<div class="views" role="tablist"><button type="button" data-view="orders" class="on">Orders</button><button type="button" data-view="sales">Sales</button><button type="button" data-view="invoices">Invoices</button></div>
+<div class="views" role="tablist" hidden><button type="button" data-view="orders" class="on">Orders</button><button type="button" data-view="sales" data-boss hidden>Sales</button><button type="button" data-view="invoices" data-boss hidden>Invoices</button></div>
+<p class="who" id="who" hidden></p>
 <div class="summary" id="summary"></div>
 <div class="filters" id="filters"></div>
 </header>
 
 <form class="pin" id="pinForm" hidden>
 <h2 style="margin:0">Staff sign-in</h2>
-<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Staff PIN" placeholder="PIN">
+<input id="pin" type="password" inputmode="numeric" autocomplete="current-password" aria-label="Your PIN" placeholder="Your PIN">
 <button type="submit">Open today's loads</button>
 <p class="err" id="pinErr" role="alert"></p>
 </form>
 
 <main id="app" hidden>
-<p class="demo" id="demo" hidden><strong>Preview.</strong> Demo orders, nothing is saved. Once the site is connected this shows real bookings from the Sheet.</p>
+<p class="demo" id="demo" hidden><strong>Preview.</strong> Demo orders, nothing is saved. Once the site is connected this shows real bookings from the Sheet. Viewing as <select class="demopick" id="demoAs"><option value="Dimitri|manager">Dimitri (manager)</option><option value="Carlos|staff">Carlos (staff)</option><option value="Areli|staff">Areli (staff)</option></select></p>
 <div class="newbar" id="newbar" role="status" hidden></div>
 <p class="err" id="err" role="alert"></p>
 <p class="okmsg" id="note" role="status"></p>
@@ -208,6 +232,7 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
   const idxOf = key => Math.max(0, STAGES.findIndex(s => s.key === key));
   const PREVIEW = !CONFIG.endpoint;
   let pin = '', orders = [], filter = 'all', busy = false;
+  let me = null;                                   // who's signed in: { name, role, shared }
   // The PIN is remembered on this phone for 30 days, so staff open the app and go. "Sign out" forgets it.
   const PIN_DAYS = 30;
   function savePin(v) { try { localStorage.setItem('loads_pin', JSON.stringify({ v, until: Date.now() + PIN_DAYS * 864e5 })); } catch (e) {} }
@@ -220,11 +245,13 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
 
   /* ---------- talking to the Sheet ---------- */
   async function api(req) {
-    if (PREVIEW) return demoApi(req);
+    if (PREVIEW) { const d = await demoApi(req); if (d && d.me) setMe(d.me); return d; }
     const ctl = new AbortController(), timer = setTimeout(() => ctl.abort(), req.action === 'send_bill' ? 45000 : 25000);
     try {
       const res = await fetch(CONFIG.endpoint, { method: 'POST', body: JSON.stringify(Object.assign({ pin }, req)), signal: ctl.signal });
-      return await res.json();
+      const data = await res.json();
+      if (data && data.me) setMe(data.me);
+      return data;
     } finally { clearTimeout(timer); }
   }
   let lastRun = null;
@@ -234,7 +261,13 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
     try {
       const data = await api(req);
       if (!data.ok && data.error === 'pin') { forgetPin(); return showPin('That PIN didn’t work.'); }
+      if (!data.ok && data.error === 'pin_dup') { forgetPin(); return showPin('Two people have that PIN. Ask Dimitri to change one in the Staff tab of the Sheet.'); }
       lastRun = null;
+      if (!data.ok && data.error === 'claimed') {
+        orders = data.orders || orders; showApp(); render();
+        $('#err').textContent = (data.by || 'Someone') + ' is working on that one, so it wasn’t changed. Open it under “Others are on it” to take it over.';
+        return;
+      }
       if (!data.ok && data.error === 'cant_cancel') { orders = data.orders || orders; render(); $('#err').textContent = 'That order is already picked up, so it can’t be canceled here.'; return; }
       if (!data.ok && data.error === 'no_eta') { orders = data.orders || orders; etaAsk[req.id] = req.stage; render(); return; }
       if (!data.ok && data.error === 'unpaid') { orders = data.orders || orders; render(); $('#err').textContent = 'That order isn’t paid yet. Send the bill first, or mark it paid if they paid another way.'; return; }
@@ -311,6 +344,7 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
   }
 
   /* ---------- preview data ---------- */
+  const demoToday = new Date(), demoDay = demoToday.getFullYear() + '-' + String(demoToday.getMonth() + 1).padStart(2, '0') + '-' + String(demoToday.getDate()).padStart(2, '0');
   const demoOrders = [
     { id: 'LDEMO1', name: 'Sam Rivera', phone: '(213) 555-0101', address: '3600 Wilshire Blvd Apt 12', zip: '90010', notes: 'Bag by the mailroom', zone: 'Koreatown store', pickup_date: '2026-11-17', pickup_label: 'Mon, Nov 17', pickup_window: '9 to 11am', dropoff_label: 'Tue, Nov 18', dropoff_window: '11am to 1pm', wash_temp: 'Cold', needs_yes: true, confirmed: false, stage: 'booked', weight_lbs: '', order_total: '', first_order_offer: 'yes', first_order: 'yes', paid: false, track_url: 'track.html?id=LDEMO1&t=demo' },
     { id: 'LDEMO2', name: 'Jordan Lee', phone: '(213) 555-0102', address: '880 S Grand Ave #2104', zip: '90015', notes: '', zone: 'Koreatown store', pickup_date: '2026-11-17', pickup_label: 'Mon, Nov 17', pickup_window: '1 to 3pm', dropoff_label: 'Tue, Nov 18', dropoff_window: '5 to 7pm', wash_temp: 'Hot', stage: 'folding', weight_lbs: 12.4, order_total: 36.99, first_order_offer: 'yes', first_order: 'no', paid: false, track_url: 'track.html?id=LDEMO2&t=demo' },
@@ -319,6 +353,16 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
     { id: 'LDEMO5', name: 'Ana Morales', phone: '(213) 555-0175', address: '', zip: '', notes: '', zone: 'Koreatown store', order_type: 'dropoff', return_method: 'store', pickup_date: '2026-11-17', pickup_label: 'Mon, Nov 17', pickup_window: 'Drop-off before 2pm', dropoff_label: 'Mon, Nov 17', dropoff_window: 'Pickup at the store', wash_temp: 'Cold', stage: 'booked', weight_lbs: '', order_total: '', first_order: 'yes', paid: false, track_url: '' },
     { id: 'LDEMO6', name: 'Ben Carter', phone: '(818) 555-0186', address: '13900 Burbank Blvd #8', zip: '91401', notes: 'Buzz 8', zone: 'Van Nuys store', order_type: 'dropoff', return_method: 'delivery', pickup_date: '2026-11-17', pickup_label: 'Mon, Nov 17', pickup_window: 'Drop-off after 2pm', dropoff_label: 'Tue, Nov 18', dropoff_window: '7 to 9pm', wash_temp: 'Hot', stage: 'folding', weight_lbs: 12, order_total: 33.99, first_order: 'no', paid: false, track_url: '' }
   ];
+  (function seedDemo() {
+    const by = id => demoOrders.find(x => x.id === id);
+    const soon = new Date(Date.now() + 40 * 60000);
+    const w1 = (window.LOADS_CONFIG.windows || []).find(w => w.start != null && w.start > soon.getHours()) || (window.LOADS_CONFIG.windows || [])[0];
+    Object.assign(by('LDEMO1'), { pickup_date: demoDay, pickup_window: w1 ? w1.en : by('LDEMO1').pickup_window });
+    const ago = m => new Date(Date.now() - m * 60000).toISOString();
+    Object.assign(by('LDEMO2'), { _cb: 'Carlos', _cj: 'store', _ca: ago(35), _log: [[ago(240), 'George', 'claim:pickup'], [ago(200), 'George', 'stage:picked_up'], [ago(170), 'George', 'stage:at_store'], [ago(150), 'Carlos', 'claim:store'], [ago(140), 'Carlos', 'weighed 14.2 lb'], [ago(35), 'Carlos', 'stage:folding']] });
+    Object.assign(by('LDEMO4'), { _cb: 'Areli', _cj: 'store', _ca: ago(50), _log: [[ago(50), 'Areli', 'claim:store'], [ago(45), 'Areli', 'stage:washing']] });
+    Object.assign(by('LDEMO3'), { _cb: 'George', _cj: 'delivery', _ca: ago(15), _ready: true, _log: [[ago(15), 'George', 'claim:delivery'], [ago(14), 'George', 'stage:out_for_delivery']] });
+  })();
   const demoPast = () => [
     { id: 'LPAST1', name: 'Tala Nguyen', phone: '(818) 555-0144', address: '6400 Van Nuys Blvd #3', zip: '91401', notes: 'Gate code 1122', zone: 'Van Nuys store', pickup_label: 'Wed, Nov 25', pickup_window: '9 to 11am', dropoff_label: 'Thu, Nov 26', dropoff_window: '5 to 7pm', wash_temp: 'Cold', stage: 'delivered', weight_lbs: 12.4, order_total: 30, paid: true, first_order: 'yes', track_url: 'track.html?id=LPAST1&t=demo', booked_at: '2026-11-24T19:02:00Z', delivered_at: '2026-11-27T01:40:00Z' },
     { id: 'LPAST2', name: 'Marco Diaz', phone: '(213) 555-0177', address: '3700 W 6th St Apt 8', zip: '90020', notes: '', zone: 'Koreatown store', pickup_label: 'Tue, Nov 24', pickup_window: '5 to 7pm', stage: 'canceled', no_show: true, weight_lbs: '', order_total: '', paid: false, first_order: 'no', booked_at: '2026-11-23T22:10:00Z', canceled_at: '2026-11-25T01:15:00Z' }
@@ -346,9 +390,42 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
     }
     return (demoSalesCache = out);
   }
+  // Preview: the same claim rules as apps-script/Code.gs (job_, activeClaim_, gate_).
+  let demoMe = { name: 'Dimitri', role: 'manager' };
+  const demoJob = x => {
+    const drop = x.order_type === 'dropoff', collect = drop && x.return_method === 'store';
+    if (x.stage === 'canceled' || x.stage === 'delivered') return '';
+    if (x.stage === 'booked') return drop ? 'store' : 'pickup';
+    if (x.stage === 'on_the_way' || x.stage === 'picked_up') return 'pickup';
+    if (x.stage === 'out_for_delivery') return collect ? 'store' : 'delivery';
+    if (x.stage === 'folding' && !collect && x._ready) return 'delivery';
+    return 'store';
+  };
+  const demoHolder = x => x._cb && x._cj === demoJob(x) ? x._cb : '';
+  const demoLog = (x, what) => { (x._log = x._log || []).push([new Date().toISOString(), demoMe.name, what]); };
   function demoApi(req) {
     const o = demoOrders.find(x => x.id === req.id);
-    const copy = () => demoOrders.filter(x => x.stage !== 'canceled').map(x => Object.assign({}, x));
+    const boss = demoMe.role === 'manager';
+    const copy = () => demoOrders.filter(x => x.stage !== 'canceled').map(x => Object.assign({}, x, { job: demoJob(x), claimed_by: demoHolder(x), claimed_at: demoHolder(x) ? x._ca : '', ready: !!x._ready, log: x._log || [] }));
+    const changes = ['set_stage', 'set_weight', 'set_paid', 'eta', 'cancel', 'uncancel', 'confirmed', 'no_show', 'send_bill', 'claim', 'release', 'ready'];
+    if (o && changes.includes(req.action)) {
+      const h = demoHolder(o), j = demoJob(o);
+      if (req.action === 'release') { if (h && h !== demoMe.name && !boss) return Promise.resolve({ ok: false, error: 'claimed', by: h, orders: copy(), me: demoMe }); o._cb = ''; demoLog(o, 'let go'); return Promise.resolve({ ok: true, orders: copy(), me: demoMe }); }
+      if (h && h !== demoMe.name && !boss && !req.takeover) return Promise.resolve({ ok: false, error: 'claimed', by: h, orders: copy(), me: demoMe });
+      if (j && h !== demoMe.name && (req.action === 'claim' || (!boss && ['set_stage', 'set_weight', 'eta', 'send_bill'].includes(req.action)))) {
+        o._cb = demoMe.name; o._cj = j; o._ca = new Date().toISOString(); demoLog(o, h ? 'took over from ' + h : 'claim:' + j);
+      }
+      if (req.action === 'claim') return Promise.resolve({ ok: true, orders: copy(), me: demoMe });
+      if (req.action === 'ready') { o._ready = true; o._cb = ''; demoLog(o, 'ready'); return Promise.resolve({ ok: true, orders: copy(), me: demoMe }); }
+      if (req.action === 'set_stage') { demoLog(o, 'stage:' + req.stage); if (idxOf(req.stage) < idxOf('folding')) o._ready = false; }
+      if (req.action === 'set_weight') demoLog(o, 'weighed ' + req.weight_lbs + ' lb');
+      if (req.action === 'send_bill') demoLog(o, 'sent the bill');
+      if (req.action === 'eta') demoLog(o, 'stage:' + req.stage);
+    }
+    return demoApi0(req, copy).then(d => Object.assign(d, { me: demoMe }));
+  }
+  function demoApi0(req, copy) {
+    const o = demoOrders.find(x => x.id === req.id);
     if (req.action === 'sales') return Promise.resolve({ ok: true, orders: copy(), sales: demoSales() });
     if (o && req.action === 'cancel') { if (o.stage !== 'booked' && o.stage !== 'on_the_way') return Promise.resolve({ ok: false, error: 'cant_cancel', orders: copy() }); o.canceled_from = o.stage; o.stage = 'canceled'; }
     if (o && req.action === 'uncancel' && o.stage === 'canceled') o.stage = o.canceled_from || 'booked';
@@ -434,7 +511,7 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
   const clockEn = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }).replace(/\s/g, '').toLowerCase();
   const clockEs = d => { const c = d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit', timeZone: 'America/Los_Angeles' }); return (/^1:/.test(c) ? 'la ' : 'las ') + c.replace(' AM', ' a.m.').replace(' PM', ' p.m.'); };
   const askYes = o => o.needs_yes && !o.confirmed;           // new customer who hasn't replied YES yet
-  const driverName = () => { try { return (localStorage.getItem('loads_driver') || '').trim(); } catch (e) { return ''; } };
+  const driverName = () => { if (me && !me.shared) return me.name; try { return (localStorage.getItem('loads_driver') || '').trim(); } catch (e) { return ''; } };
   function smsBody(o, stage) {
     stage = stage || o.stage;
     const eta = etaOf(o, stage), who = driverName();
@@ -609,6 +686,76 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
     delete finding[id]; render();
   }
 
+
+  /* ---------- who's working on what ---------- */
+  // Every open order has a job: 'pickup' (driver), 'store' (wash, dry, fold, weigh, bill) or
+  // 'delivery' (driver). Whoever claims the job owns it until the job ends; then it's open again.
+  const boss = () => !me || me.role === 'manager';
+  const mine = o => !!(me && !me.shared && o.claimed_by && o.claimed_by === me.name);
+  const takeAsk = {};
+  function setMe(m) {
+    me = m;
+    const w = $('#who');
+    if (w) {
+      w.hidden = false;
+      w.innerHTML = me.shared
+        ? 'Signed in with the shared PIN. Everyone gets their own PIN soon. <button type="button" data-signout>Sign out</button>'
+        : 'Signed in as <b>' + esc(me.name) + '</b>' + (me.role === 'manager' ? ' (manager)' : '') + ' · <button type="button" data-signout>Not you?</button>';
+    }
+    document.querySelectorAll('[data-boss]').forEach(b => { b.hidden = !boss(); });
+    const vbar = document.querySelector('.views'); if (vbar) vbar.hidden = !boss();   // staff only have Orders
+    if (boss() && !setMe.done) { openFold.add('others'); setMe.done = true; }   // managers see everyone's orders open
+    const dl = document.querySelector('label.driver'); if (dl) dl.hidden = !!(me && !me.shared);
+    try { if (!boss() && view !== 'orders') setView('orders'); } catch (e) {}
+  }
+  // When the pickup window starts, from the date and config.js windows ("5 to 7pm" starts at 17).
+  function windowStart(o) {
+    const w = (CONFIG.windows || []).find(x => x.en === o.pickup_window);
+    if (!w || w.start == null || !/^\d{4}-\d{2}-\d{2}$/.test(o.pickup_date || '')) return null;
+    const [y, m, d] = o.pickup_date.split('-').map(Number);
+    return new Date(y, m - 1, d, w.start, 0, 0);
+  }
+  function urgency(o) {
+    if (o.job !== 'pickup' || !['booked', 'on_the_way'].includes(o.stage)) return '';
+    const at = windowStart(o); if (!at) return '';
+    const min = Math.round((at - Date.now()) / 60000);
+    if (min < 0) return '<span class="chip late">Late: window started ' + (min > -60 ? -min + ' min ago' : Math.round(-min / 60) + ' hr ago') + '</span>';
+    if (min <= 60) return '<span class="chip soon">Starts in ' + min + ' min</span>';
+    return '';
+  }
+  const JOB_WORD = { pickup: 'pickup', store: 'store', delivery: 'delivery' };
+  function needLine(o) {
+    if (o.job === 'pickup') return o.stage === 'booked' ? 'Needs a driver to pick it up' : 'Driver step: ' + esc((flowOf(o).find(s => s.key === o.stage) || {}).label || o.stage);
+    if (o.job === 'delivery') return o.paid ? 'Folded and ready: needs a driver to deliver' : 'Folded and ready, but not paid yet';
+    if (collects(o) && o.stage === 'out_for_delivery') return 'Ready at the counter: hand it back when they come in';
+    if (o.stage === 'booked') return 'Drop-off coming in at the counter';
+    if (o.stage === 'at_store') return 'Needs someone to weigh and wash it';
+    return 'Needs someone to finish it (' + esc((flowOf(o).find(s => s.key === o.stage) || {}).label || o.stage).toLowerCase() + ')';
+  }
+  function claimWord(o) {
+    if (o.job === 'pickup') return 'Claim this pickup';
+    if (o.job === 'delivery') return 'Claim this delivery';
+    if (o.stage === 'booked') return 'Claim: check in this drop-off';
+    if (collects(o) && o.stage === 'out_for_delivery') return 'Claim: hand it back';
+    if (o.stage === 'folding') return 'Claim: finish folding';
+    if (o.stage === 'drying') return 'Claim: dry and fold';
+    return 'Claim: wash and fold';
+  }
+  const sinceTime = o => o.claimed_at ? ' since ' + clockEn(new Date(o.claimed_at)) : '';
+  function logText(o, what) {
+    const st = String(what).match(/^stage:(.+)$/), cl = String(what).match(/^claim:(.+)$/);
+    if (st) return (flowOf(o).find(x => x.key === st[1]) || STAGES[idxOf(st[1])] || { label: st[1] }).label;
+    if (cl) return 'claimed the ' + (JOB_WORD[cl[1]] || cl[1]) + ' job';
+    if (what === 'ready') return 'done folding, ready for a driver';
+    return what;
+  }
+  function histBlock(o) {
+    const log = Array.isArray(o.log) ? o.log : [];
+    if (!log.length) return '';
+    return '<details class="hist" data-fold="h-' + esc(o.id) + '"' + (openFold.has('h-' + o.id) ? ' open' : '') + '><summary>Who did what (' + log.length + ')</summary><ol>' +
+      log.map(l => '<li>' + esc(shortDay(l[0])) + ', ' + esc(shortTime(l[0])) + ' · <b>' + esc(l[1]) + '</b> · ' + esc(logText(o, l[2])) + '</li>').join('') + '</ol></details>';
+  }
+
   /* ---------- screens ---------- */
   function showPin(err) { $('#app').hidden = true; $('#pinForm').hidden = false; $('#pinErr').textContent = err || ''; $('#pin').focus(); }
   function showApp() { $('#pinForm').hidden = true; $('#app').hidden = false; $('#demo').hidden = !PREVIEW; }
@@ -688,30 +835,42 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
     $('#summary').textContent = (orders.length ? parts.join(' · ') : 'No open orders') + ' · ' + stamp;
     const shown = orders.filter(o => filter === 'all' || o.zone === filter);
     if (!shown.length) { $('#list').innerHTML = '<p class="empty">Nothing here right now.</p>'; if (!past) renderPast(); return; }
-    // Open orders grouped by what happens next; finished ones fold away at the bottom.
-    const stageIn = (o, a, b) => idxOf(o.stage) >= idxOf(a) && idxOf(o.stage) <= idxOf(b);
-    const groups = [
-      { title: 'To pick up', items: shown.filter(o => !isDrop(o) && stageIn(o, 'booked', 'on_the_way')) },
-      { title: 'Drop-offs coming in', items: shown.filter(o => isDrop(o) && o.stage === 'booked') },
-      { title: 'At the store', items: shown.filter(o => stageIn(o, 'picked_up', 'folding')) },
-      { title: 'Ready for pickup at the store', items: shown.filter(o => collects(o) && o.stage === 'out_for_delivery') },
-      { title: 'Out for delivery', items: shown.filter(o => !collects(o) && o.stage === 'out_for_delivery') },
-      // Finished, but the last text hasn't gone out yet: keep it in view until it does.
-      { title: 'Delivered: send the last text', items: shown.filter(o => o.stage === 'delivered' && !texted.has(o.id + '|delivered')) }
-    ].filter(g => g.items.length);
+    // Open orders grouped by whose they are: yours, nobody's yet, someone else's. Finished ones fold away.
+    const jobOrder = { pickup: 0, store: 1, delivery: 2 };
+    const byWhen = (a, b) => (jobOrder[a.job] - jobOrder[b.job]) || ((windowStart(a) || 0) - (windowStart(b) || 0)) || idxOf(b.stage) - idxOf(a.stage);
+    const live = shown.filter(o => o.job);
+    const yours = live.filter(mine).sort(byWhen);
+    const open = live.filter(o => !o.claimed_by).sort(byWhen);
+    const others = live.filter(o => o.claimed_by && !mine(o)).sort(byWhen);
+    const lastText = shown.filter(o => o.stage === 'delivered' && !texted.has(o.id + '|delivered'));
+    let html = '';
+    if (me && !me.shared) html += '<h2 class="sec mine">Yours <span>' + (yours.length ? yours.length + ' to do' : 'nothing claimed') + '</span></h2>' +
+      (yours.length ? yours.map(card).join('') : '<p class="empty" style="padding:14px 0">Claim one below to start.</p>');
+    if (open.length) {
+      html += '<h2 class="sec">Up for grabs <span>' + open.length + '</span></h2>';
+      [['pickup', 'Pickups'], ['store', 'At the store'], ['delivery', 'Deliveries']].forEach(([k, t]) => {
+        const items = open.filter(o => o.job === k);
+        if (items.length) html += '<h3 class="sub">' + t + ' · ' + items.length + '</h3>' + items.map(card).join('');
+      });
+    }
+    if (others.length) html += '<details class="others" data-fold="others"' + (openFold.has('others') ? ' open' : '') + '><summary>Others are on it <span>' + others.length + ' · tap to ' + (openFold.has('others') ? 'hide' : 'see') + '</span></summary>' +
+      others.map(card).join('') + '</details>';
+    if (lastText.length) html += '<h2 class="sec">Delivered: send the last text <span>' + lastText.length + '</span></h2>' + lastText.map(card).join('');
+    if (!live.length && !lastText.length) html += '<p class="empty">No open orders right now.</p>';
     const done = shown.filter(o => o.stage === 'delivered' && texted.has(o.id + '|delivered'));
     const doneHtml = done.length
       ? '<details class="done" data-fold="today"' + (openFold.has('today') ? ' open' : '') + '><summary>Completed today (' + done.length + ')</summary>' + done.map(o =>
           '<details class="donecard" data-fold="' + esc(o.id) + '"' + (openFold.has(o.id) ? ' open' : '') + '>' + miniRow(o) + card(o) + '</details>').join('') +
         '</details>'
       : '';
-    $('#list').innerHTML = (groups.length ? '' : '<p class="empty">No open orders right now.</p>') + groups.map(g =>
-      '<h2 class="group">' + g.title + ' <span>' + g.items.length + '</span></h2>' + g.items.map(card).join('')).join('') + doneHtml;
+    $('#list').innerHTML = html + doneHtml;
     if (!past) renderPast();
   }
 
   function card(o) {
     {
+      // full: yours, a manager's view, or finished · grab: nobody has it yet · view: someone else has it
+      const mode = !o.job || mine(o) || boss() ? 'full' : o.claimed_by ? 'view' : 'grab';
       const i = idxOf(o.stage), flow = flowOf(o), fi = Math.max(0, flow.findIndex(s => s.key === o.stage));
       const st = flow[fi], nxt = flow[fi + 1], prev = fi > 0 ? flow[fi - 1] : null;
       const chip = o.stage === 'delivered' ? 'done' : o.stage === 'out_for_delivery' || o.stage === 'on_the_way' ? 'out' : '';
@@ -747,16 +906,31 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
             ? '<p>Loads Weekly member: the card on their plan is charged right away.</p>'
             : '<p>Saved card on file? It’s charged right away. First-time customer? You’ll get a payment link to text them.</p>') + otherWay + '</div>';
       }
-      return '<article class="order" data-id="' + esc(o.id) + '">' +
-        '<div class="otop"><div><div class="oname">' + esc(o.name) + '</div>' + (o.subscriber ? '<span class="chip plan">Loads Weekly' + (o.plan_extra ? ' · extra pickup' : '') + '</span>' : '') + (isEs(o) ? '<span class="chip es">Habla español</span>' : '') + (isDrop(o) ? '<span class="chip plan">Drop-off</span>' : '') + '<p class="meta">' + firstLine + (isFirst(o) ? ' · first order' : ' · repeat customer') + dropoff + '</p></div><div class="chips">' + (o.needs_yes && o.confirmed && o.stage === 'booked' ? '<span class="chip">✓ Confirmed</span>' : '') + wash + payChip + '<span class="chip ' + chip + '">' + esc(st.label) + '</span></div></div>' +
+      const whoChip = o.claimed_by && !mine(o) ? '<span class="chip who">' + esc(o.claimed_by) + ' has it</span>' : '';
+      const readyNow = mine(o) && o.job === 'store' && o.stage === 'folding' && !collects(o);
+      let action;
+      if (mode === 'grab') action = '<p class="need">' + needLine(o) + '</p><button class="next" type="button" data-act="claim">' + esc(claimWord(o)) + '</button>';
+      else if (mode === 'view') action = '<p class="claimline"><b>' + esc(o.claimed_by) + '</b> is on this' + esc(sinceTime(o)) + '.</p>' +
+        (takeAsk[o.id]
+          ? '<div class="cancelask"><b>Take this over from ' + esc(o.claimed_by) + '?</b> Only if they asked you to, or they’re not around. It moves to you and shows in the history.<div><button type="button" class="yes" data-act="take-yes">Take it over</button><button type="button" data-act="take-no">Leave it with ' + esc(o.claimed_by) + '</button></div></div>'
+          : '<button class="undo" type="button" data-act="take">Take it over</button>');
+      else if (readyNow && !boss()) action = '<button class="next" type="button" data-act="ready">Done folding: hand off to a driver</button>' +
+        '<p class="etaline">' + (o.paid ? 'Paid. ' : 'Not paid yet, so the driver will wait for payment. ') + 'This frees it up for whoever is driving.</p>';
+      else action = (readyNow ? '<button class="next alt" type="button" data-act="ready">Done folding: hand off to a driver</button>' : '') + stepBlock(o, nxt, needsPay) +
+        (mode === 'full' && o.job && !o.claimed_by && me && !me.shared ? '<p class="etaline"><button class="undo" type="button" data-act="claim">Claim it</button></p>' : '');
+      const letGo = mine(o) ? '<button class="undo" type="button" data-act="release">Let go</button> · ' : '';
+      const act = mode === 'full';
+      return '<article class="order' + (mine(o) ? ' mine' : '') + '" data-id="' + esc(o.id) + '">' +
+        '<div class="otop"><div><div class="oname">' + esc(o.name) + '</div>' + (o.subscriber ? '<span class="chip plan">Loads Weekly' + (o.plan_extra ? ' · extra pickup' : '') + '</span>' : '') + (isEs(o) ? '<span class="chip es">Habla español</span>' : '') + (isDrop(o) ? '<span class="chip plan">Drop-off</span>' : '') + '<p class="meta">' + firstLine + (isFirst(o) ? ' · first order' : ' · repeat customer') + dropoff + '</p></div><div class="chips">' + urgency(o) + whoChip + (o.needs_yes && o.confirmed && o.stage === 'booked' ? '<span class="chip">✓ Confirmed</span>' : '') + wash + payChip + '<span class="chip ' + chip + '">' + esc(st.label) + '</span></div></div>' +
         where +
         '<div class="links"><a href="tel:' + digits(o.phone) + '">Call</a><a href="' + smsHref(o) + '">' + (isEs(o) ? 'Text update (Spanish)' : 'Text update') + '</a>' + (o.track_url ? '<a href="' + esc(o.track_url) + '" target="_blank" rel="noopener">Tracker</a>' : '') + '</div>' +
-        stepBlock(o, nxt, needsPay) +
-        '<div class="under"><span class="meta" style="margin:0">' + esc(o.id) + '</span><span>' + (o.stage === 'on_the_way' ? '<button class="undo" type="button" data-act="noshow">No-show</button> · ' : '') + (canCancel(o) ? '<button class="undo" type="button" data-act="cancel">Cancel order</button>' : '') + (prev ? (canCancel(o) ? ' · ' : '') + '<button class="undo" type="button" data-act="back" data-stage="' + prev.key + '">Undo to ' + esc(prev.label.toLowerCase()) + '</button>' : '') + '</span></div>' +
+        action +
+        '<div class="under"><span class="meta" style="margin:0">' + esc(o.id) + '</span><span>' + letGo + (!act ? '' : (o.stage === 'on_the_way' ? '<button class="undo" type="button" data-act="noshow">No-show</button> · ' : '') + (canCancel(o) ? '<button class="undo" type="button" data-act="cancel">Cancel order</button>' : '') + (prev ? (canCancel(o) ? ' · ' : '') + '<button class="undo" type="button" data-act="back" data-stage="' + prev.key + '">Undo to ' + esc(prev.label.toLowerCase()) + '</button>' : '')) + '</span></div>' +
         (noShowAsk[o.id] ? '<div class="cancelask"><b>No bag and no answer?</b> This cancels the pickup and charges the $' + NO_SHOW + ' no-show fee (card on file, or a payment link to text them).<div><button type="button" class="yes" data-act="noshow-yes">Charge $' + NO_SHOW + ' no-show fee</button><button type="button" data-act="noshow-no">Keep it</button></div></div>' : '') +
         (cancelAsk[o.id] ? '<div class="cancelask"><b>Cancel ' + esc(firstName(o)) + '’s ' + kindWord(o) + '?</b><div><button type="button" class="yes" data-act="cancel-yes">Yes, cancel it</button><button type="button" data-act="cancel-no">Keep it</button></div></div>' : '') +
-        (weighed ? '<div class="weigh"><div><label for="w-' + esc(o.id) + '">Weight (lbs)</label><input id="w-' + esc(o.id) + '" type="number" step="0.1" min="0" inputmode="decimal" value="' + esc(o.weight_lbs) + '" data-w></div><div><label for="t-' + esc(o.id) + '">Total ($)</label><input id="t-' + esc(o.id) + '" type="number" step="0.01" min="0" inputmode="decimal" value="' + esc(o.order_total) + '" data-t></div><button type="button" data-act="weight">Save</button><small>Weigh it dry, before washing. Total fills in as ' + priceHelp(o) + '. Edit it if needed.</small></div>' : '') +
-        pay +
+        (weighed && act ? '<div class="weigh"><div><label for="w-' + esc(o.id) + '">Weight (lbs)</label><input id="w-' + esc(o.id) + '" type="number" step="0.1" min="0" inputmode="decimal" value="' + esc(o.weight_lbs) + '" data-w></div><div><label for="t-' + esc(o.id) + '">Total ($)</label><input id="t-' + esc(o.id) + '" type="number" step="0.01" min="0" inputmode="decimal" value="' + esc(o.order_total) + '" data-t></div><button type="button" data-act="weight">Save</button><small>Weigh it dry, before washing. Total fills in as ' + priceHelp(o) + '. Edit it if needed.</small></div>' : '') +
+        (act ? pay : '') +
+        histBlock(o) +
         '</article>';
     }
   }
@@ -787,6 +961,12 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
     if (b.dataset.act === 'weight') return run({ action: 'set_weight', id, weight_lbs: card.querySelector('[data-w]').value, order_total: card.querySelector('[data-t]').value });
     if (b.dataset.act === 'paid' || b.dataset.act === 'unpaid') { b.disabled = true; return run({ action: 'set_paid', id, paid: b.dataset.act === 'paid' }); }
     if (b.dataset.act === 'bill') { b.disabled = true; b.textContent = 'Sending bill...'; return run({ action: 'send_bill', id }); }
+    if (b.dataset.act === 'claim') { b.disabled = true; return run({ action: 'claim', id }); }
+    if (b.dataset.act === 'take') { takeAsk[id] = true; return render(); }
+    if (b.dataset.act === 'take-no') { delete takeAsk[id]; return render(); }
+    if (b.dataset.act === 'take-yes') { delete takeAsk[id]; b.disabled = true; return run({ action: 'claim', id, takeover: true }); }
+    if (b.dataset.act === 'release') { b.disabled = true; return run({ action: 'release', id }); }
+    if (b.dataset.act === 'ready') { b.disabled = true; return run({ action: 'ready', id }); }
     b.disabled = true;
     run({ action: 'set_stage', id, stage: b.dataset.stage });
   });
@@ -1081,7 +1261,10 @@ body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-i
   });
   $('#driver').value = driverName();
   $('#driver').addEventListener('input', e => { try { localStorage.setItem('loads_driver', e.target.value.trim()); } catch (x) {} render(); });
-  $('#signout').addEventListener('click', () => { forgetPin(); orders = []; known = null; $('#list').innerHTML = ''; showPin(''); });
+  document.addEventListener('click', e => { if (e.target.closest('[data-signout]')) $('#signout').click(); });
+  const demoAs = $('#demoAs');
+  if (demoAs) demoAs.addEventListener('change', () => { const [n, r] = demoAs.value.split('|'); demoMe = { name: n, role: r }; run({ action: 'list' }); });
+  $('#signout').addEventListener('click', () => { forgetPin(); orders = []; known = null; me = null; sales = null; past = null; $('#who').hidden = true; setView('orders', true); $('#list').innerHTML = ''; showPin(''); });
   $('#pinForm').addEventListener('submit', e => {
     e.preventDefault(); pin = $('#pin').value.trim();
     savePin(pin);
