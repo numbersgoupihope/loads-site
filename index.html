@@ -201,6 +201,15 @@ footer .wordmark{color:var(--cream)}
 .mbar.away{display:none!important}
 @media (max-width:440px){.logo small{display:none}}
 @media (max-width:760px){.mbar{display:flex}.panel{padding:20px 18px;margin-top:-40px}.faq{padding:32px 22px}.proof>div{border-left:none;padding:8px 0}.sec{padding:72px 0}.offer{font-size:13px;padding:8px 16px}.nav{min-height:0;padding:14px 0 6px}.nav-right{display:none}.mob-pills{display:flex}.app-pill{display:inline-flex;align-items:center}.hero-top{margin:12px 0 24px;gap:16px}.hero-side{padding-bottom:0}.hero-side p.muted{font-size:17px!important}.kicker{font-size:26px}.price b{font-size:38px}.hero-img{display:none}.panel-wrap .panel{margin-top:4px}.vs{padding:22px 16px 12px}.vs th,.vs td{padding:11px 8px;font-size:15px}.vs h3{font-size:26px}}
+.storewhere{display:grid;gap:2px;margin:14px 0 0;padding:14px 16px;border-radius:14px;background:#eef5ee;border:1.5px solid var(--mint);font-size:15px;line-height:1.4}
+.storewhere:empty{display:none!important}
+.storewhere b{font-weight:700;font-size:16px}
+.storewhere span{color:var(--ink)}
+.storewhere small{color:var(--muted);font-size:14px}
+.storewhere a{justify-self:start;margin-top:8px;font-weight:650;color:var(--cta)}
+.storewhere.big{margin:16px 0 4px}
+.storewhere.big b{font-size:18px}
+#step2 .storewhere{margin:0 0 16px}
 </style>
 </head>
 <body>
@@ -259,6 +268,7 @@ footer .wordmark{color:var(--cream)}
 <div class="field"><label data-i18n="dtimeLabel" for="dtime">Drop-off time</label><select id="dtime"></select></div>
 <button data-i18n="seeTimes" class="btn field" type="submit">Continue</button>
 </div>
+<div class="storewhere" id="storeWhere" data-mode="dropoff" hidden></div>
 <p data-i18n="dropHours" data-mode="dropoff" hidden class="muted" style="margin:12px 0 0;font-size:14px">Both stores take drop-offs <span data-fill="drophours"></span>. Same price, $<span data-price></span> a pound. Drop off before 2pm and it's ready the same day.</p>
 <p class="msg" id="msg1" role="status" aria-live="polite" hidden></p>
 <div id="outzone" hidden>
@@ -271,7 +281,8 @@ footer .wordmark{color:var(--cream)}
 </form>
 
 <form id="step2" novalidate hidden>
-<div class="panel-head"><h2><span data-i18n="s2Title" data-mode="pickup">Where should we pick up?</span><span data-i18n="s2TitleDrop" data-mode="dropoff" hidden>Almost done</span></h2><div data-i18n="s2Steps" class="steps">Step 2 of 2 <span><i class="on"></i> <i class="on"></i></span></div></div>
+<div class="panel-head"><h2><span data-i18n="s2Title" data-mode="pickup">Where should we pick up?</span><span data-i18n="s2TitleDrop" data-mode="dropoff" hidden>Almost done</span></h2><div data-i18n="s2Steps" class="steps">Step 2 of 2 <span><i class="on"></i> <i class="on"></i></span></div>
+<div class="storewhere" id="dropWhere" data-mode="dropoff" hidden></div></div>
 <div class="row">
 <div class="field"><label data-i18n="nameLabel" for="name">Name</label><input id="name" name="name" type="text" autocomplete="name" required></div>
 <div class="field"><label data-i18n="mobileLabel" for="phone">Mobile</label><input id="phone" name="phone" type="tel" autocomplete="tel" required></div>
@@ -302,7 +313,7 @@ footer .wordmark{color:var(--cream)}
 <div id="step3" hidden>
 <div class="done">
 <div class="tick"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg></div>
-<div style="flex:1 1 300px"><h2 data-i18n="s3Title">Your load's on the schedule.</h2><p data-i18n="doneDefault" class="muted" style="margin:0" id="doneText">Watch for our text. New customers, reply YES to confirm. Leave your bag by the door.</p></div>
+<div style="flex:1 1 300px"><h2 data-i18n="s3Title">Your load's on the schedule.</h2><p data-i18n="doneDefault" class="muted" style="margin:0" id="doneText">Watch for our text. New customers, reply YES to confirm. Leave your bag by the door.</p><div class="storewhere big" id="doneWhere" hidden></div></div>
 <a data-i18n="trackLink" class="btn btn-pill" id="trackLink" href="#" style="min-height:46px;font-size:16px">Track your load</a>
 <button data-i18n="again" class="btn btn-pill" type="button" id="again" style="background:#fff;color:var(--ink);border:1.5px solid var(--field);min-height:46px;font-size:16px">Book another</button>
 </div>
@@ -503,7 +514,7 @@ footer .wordmark{color:var(--cream)}
 <div class="mbar"><div><b>$<span data-price></span>/lb</b><small data-i18n="mbarSmall">All over LA</small></div><a data-i18n="bookShort" href="#book" class="btn">Book a pickup</a></div>
 
 <script src="config.js?v=8"></script>
-<script src="i18n.js?v=12"></script>
+<script src="i18n.js?v=13"></script>
 <script src="app-install.js?v=4" defer></script>
 <script src="preview-nav.js"></script>
 <script>
@@ -760,6 +771,22 @@ const CONFIG = window.LOADS_CONFIG;
     keepValue(retSel, keep);
   }
   ddaySel.addEventListener('change', buildDropTimes);
+  // Drop-offs: say exactly where to bring it, with directions, as soon as they pick a store.
+  const mapsTo = a => 'https://www.google.com/maps/dir/?api=1&destination=' + encodeURIComponent(a);
+  const esc = v => String(v == null ? '' : v).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' })[c]);
+  function whereHtml(key, when) {
+    const st = storeOf(key); if (!st) return '';
+    const addr = storeAddr(st);
+    return '<b>' + esc(t('storeWhere', { store: st.name })) + '</b><span>' + esc(addr) + '</span>' +
+      (when ? '<span>' + esc(when) + '</span>' : '') + '<small>' + esc(t('openHours', { hours: I18N.lang === 'es' ? (DROP.hoursEs || DROP.hours) : DROP.hours })) + '</small>' +
+      (addr ? '<a href="' + mapsTo(addr) + '" target="_blank" rel="noopener">' + esc(t('directions')) + '</a>' : '');
+  }
+  function showWhere() {
+    $('#storeWhere').innerHTML = whereHtml(storeSel.value);
+    const when = booking.pickup_date ? localDay(booking.pickup_date) + ', ' + t(booking.ready_same_day ? 'beforeTime' : 'afterTime', { time: cutText() }) : '';
+    $('#dropWhere').innerHTML = booking.order_type === 'dropoff' ? whereHtml(booking.zone, when) : '';
+  }
+  storeSel.addEventListener('change', showWhere);
   daySel.addEventListener('change', () => fillWindows(winSel, null, daySel.value === ymd(new Date())));
   const nsb = $('#nextSlotBook');
   if (nsb) nsb.addEventListener('click', () => {
@@ -807,7 +834,7 @@ const CONFIG = window.LOADS_CONFIG;
         pickup_date: ddaySel.value, pickup_label: fmtEn.format(dayOf(ddaySel.value)), pickup_window: 'Drop-off ' + (sameDay ? 'before ' : 'after ') + cutEn(),
         dropoff_date: ready, dropoff_label: fmtEn.format(dayOf(ready)), ready_same_day: sameDay
       });
-      buildWindows(); syncReturn();
+      buildWindows(); syncReturn(); showWhere();
       track('begin_booking', { zone: booking.zone, mode: 'dropoff' });
       show(s1, false); show(s2, true); $('#name').focus();
       return;
@@ -887,11 +914,14 @@ const CONFIG = window.LOADS_CONFIG;
         time: t(d.sameDay ? 'beforeTime' : 'afterTime', { time: cutText() }),
         back: d.deliver ? localDay(d.ready) + ', ' + winLocal(d.win) : ''
       }).replace(/\.\./g, '.');           // "2 p.m.." -> "2 p.m."
+      $('#doneWhere').innerHTML = whereHtml(d.store, localDay(d.day) + ', ' + t(d.sameDay ? 'beforeTime' : 'afterTime', { time: cutText() }));
+      $('#doneWhere').hidden = false;
 
       return;
     }
     const day = localDay(lastDone.date) + (lastDone.win ? ', ' + winLocal(lastDone.win) : '');
     $('#doneText').textContent = t('done', { phone: lastDone.phone, day });
+    $('#doneWhere').hidden = true;
   }
   $('#again').addEventListener('click', () => { s1.reset(); s2.reset(); lastDone = null; Object.keys(booking).forEach(k => delete booking[k]); setMode('pickup'); buildDrop(); buildWindows(); show(s3, false); show(s1, true); });
 
@@ -963,7 +993,7 @@ const CONFIG = window.LOADS_CONFIG;
 
   /* ---------- language switch ---------- */
   document.addEventListener('loads:lang', () => {
-    fillAll(); buildDays(); showNext(); estimate();
+    fillAll(); buildDays(); showNext(); estimate(); showWhere();
     buildDrop(); buildWindows(); syncReturn();
     if (lastDone) doneText();
     ['#msg1', '#msg2', '#msgw'].forEach(id => msg($(id), ''));
