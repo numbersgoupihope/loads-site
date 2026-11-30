@@ -78,5 +78,6 @@ Rules:
 | mom-texts | text convo (new) | Big Load texts his mom, chat bubbles, green, 10.5 s (`mom.html`) |
 | saturday-calendar | calendar takeover (new) | laundry blocks knock out Saturday plans, Big Load gulps them, cream, 11 s (`calendar.html`) |
 | lost-sock-ep2 | story series | "The Search": Venice, hillside sign that says RIGHTY?, Downtown, the sock waves, 12.5 s (`sock2.html`) |
-| which-pile | comment quiz (new) | 2x2 "which laundry pile are you?", seamless loop, green, 10 s (`piles.html`) |
+| which-pile | comment quiz (new) | 2x2 "which laundry pile are you?", seamless loop, green, 10 s (`piles.html`); built but not posted yet (swapped out for hoodies) |
+| hoodies | satisfying loop | follow-up to towels after it reached 2,623 unboosted: same hook, 8 s, cream, hoodies fold onto the stack (`hoodies.html`) |
 | 10-seconds | explainer | how it works with a live 10 s countdown, cream, 10 s (spa-day cut down; `tenseconds.html`) |
