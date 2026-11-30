@@ -110,12 +110,67 @@ details.donecard[open]>.order{border-radius:0 0 14px 14px;margin-top:0;border-to
 .pin input{width:100%;min-height:56px;margin:16px 0 12px;padding:10px;border:1.5px solid #d5ddd6;border-radius:14px;text-align:center;font-size:24px;letter-spacing:8px}
 .pin button{width:100%;min-height:52px;border:none;border-radius:14px;background:var(--ink);color:#f3ede2;font-size:17px;font-weight:650;cursor:pointer}
 .err{color:#a3123f;font-size:14px;font-weight:600;min-height:20px;margin:8px 0 0}
+.views{display:flex;gap:4px;max-width:720px;margin:12px auto 0;padding:4px;border-radius:12px;background:rgba(243,237,226,.12)}
+.views button{flex:1;min-height:38px;border:none;border-radius:9px;background:none;color:#f3ede2;font-weight:600;font-size:15px;cursor:pointer}
+.views button.on{background:#f3ede2;color:var(--ink)}
+#sales,#invoices{display:none}
+body.v-sales #sales,body.v-invoices #invoices{display:block}
+body.v-sales #summary,body.v-sales #filters,body.v-sales #list,body.v-sales #past,body.v-sales .driver,
+body.v-invoices #summary,body.v-invoices #filters,body.v-invoices #list,body.v-invoices #past,body.v-invoices .driver{display:none!important}
+.stabs{display:flex;gap:2px;background:#fff;border-radius:14px;padding:4px;margin:0 0 12px;box-shadow:0 1px 2px rgba(24,58,46,.06)}
+.stabs button{flex:1;min-height:40px;border:none;background:none;border-radius:10px;font-weight:600;font-size:15px;color:var(--muted);cursor:pointer}
+.stabs button.on{background:var(--ink);color:#f3ede2}
+.snav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:0 0 12px}
+.snav button{flex:none;width:44px;height:44px;border-radius:50%;border:1px solid var(--line);background:#fff;font-size:22px;line-height:1;color:var(--ink);cursor:pointer}
+.snav button:disabled{opacity:.3;cursor:default}
+.srange{text-align:center}
+.srange b{display:block;font-size:17px;font-weight:700}
+.srange span{font-size:13px;color:var(--muted)}
+.scard{background:#fff;border-radius:18px;padding:16px;margin-bottom:12px;box-shadow:0 1px 2px rgba(24,58,46,.06)}
+.scard h3{margin:0 0 4px;font-size:13px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.sgrid{display:grid;grid-template-columns:1fr 1fr;column-gap:16px}
+.sgrid>div{padding:12px 0;border-bottom:1px solid #eef0ec}
+.sgrid b{display:block;font-size:24px;font-weight:650;letter-spacing:-.4px;line-height:1.2}
+.sgrid span{display:block;font-size:13px;color:var(--muted)}
+.sgrid i{display:block;font-style:normal;font-size:12px;font-weight:650;margin-top:2px}
+.up{color:#15803d}.down{color:#b91c1c}.flat{color:#8a948e}
+.sfoot{margin:10px 0 0;font-size:13px;color:var(--muted)}
+.cnums{display:flex;gap:28px;margin:6px 0 10px}
+.cnums span{display:block;font-size:13px;color:var(--muted)}
+.cnums b{font-size:18px;font-weight:650}
+.cnums b.cur{color:var(--cta)}
+.chart svg{display:block;width:100%;height:auto}
+.chart text{font-size:10px;fill:#6b756f;font-family:inherit}
+.legend{display:flex;align-items:center;gap:6px;margin:6px 0 0;font-size:13px;color:var(--muted)}
+.legend i{display:inline-block;width:10px;height:10px;border-radius:2px}
+.legend .lc{background:var(--cta)}.legend .lp{background:#b8c2bc;margin-left:10px}
+.brow{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:10px 0;border-bottom:1px solid #eef0ec;font-size:15px}
+.brow:last-child{border-bottom:none}
+.brow>div{flex:1;min-width:0}
+.brow b{font-weight:600}
+.brow>span{text-align:right;white-space:nowrap;font-weight:650}
+.brow>span small{display:block;font-size:12px;font-weight:400;color:var(--muted)}
+.bar{height:6px;border-radius:3px;background:#eef1ec;margin-top:6px}
+.bar i{display:block;height:100%;border-radius:3px;background:var(--ink)}
+.scard.owed{background:#fff6dd}
+.scard.owed .pastbtn{margin-top:8px}
+.invtop{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.invtop>div{background:#fff;border-radius:16px;padding:14px 16px;box-shadow:0 1px 2px rgba(24,58,46,.06)}
+.invtop span{display:block;font-size:13px;color:var(--muted)}
+.invtop b{display:block;font-size:22px;font-weight:650;letter-spacing:-.3px}
+.invtop b.owe{color:#9a3412}
+.invtop small{font-size:12px;color:var(--muted)}
+.inv summary .chip{font-style:normal;margin-right:6px}
+.invbody .brow{font-size:14px}
+.invbody .brow>span{font-weight:400;color:var(--muted);text-align:left}
+.invbody .brow>div{text-align:right}
 [hidden]{display:none!important}
 </style>
 </head>
 <body>
 <header>
 <div class="hrow"><h1>Today's loads</h1><div style="display:flex;gap:8px"><button class="ghost" type="button" data-get-app hidden>Get app</button><button class="ghost" id="refresh" type="button">Refresh</button></div></div>
+<div class="views" role="tablist"><button type="button" data-view="orders" class="on">Orders</button><button type="button" data-view="sales">Sales</button><button type="button" data-view="invoices">Invoices</button></div>
 <div class="summary" id="summary"></div>
 <div class="filters" id="filters"></div>
 </header>
@@ -134,11 +189,13 @@ details.donecard[open]>.order{border-radius:0 0 14px 14px;margin-top:0;border-to
 <p class="okmsg" id="note" role="status"></p>
 <div id="list"></div>
 <div id="past"></div>
+<div id="sales"></div>
+<div id="invoices"></div>
 <label class="driver">Your first name for texts <input id="driver" type="text" autocomplete="given-name" placeholder="Carlos"></label>
 <p style="text-align:center;margin:16px 0 0"><button class="undo" type="button" id="signout">Sign out of this phone</button></p>
 </main>
 
-<script src="config.js?v=7"></script>
+<script src="config.js?v=8"></script>
 <script src="app-install.js?v=4" defer></script>
 <script src="preview-nav.js"></script>
 <script>
@@ -266,9 +323,33 @@ details.donecard[open]>.order{border-radius:0 0 14px 14px;margin-top:0;border-to
     { id: 'LPAST1', name: 'Tala Nguyen', phone: '(818) 555-0144', address: '6400 Van Nuys Blvd #3', zip: '91401', notes: 'Gate code 1122', zone: 'Van Nuys store', pickup_label: 'Wed, Nov 25', pickup_window: '9 to 11am', dropoff_label: 'Thu, Nov 26', dropoff_window: '5 to 7pm', wash_temp: 'Cold', stage: 'delivered', weight_lbs: 12.4, order_total: 30, paid: true, first_order: 'yes', track_url: 'track.html?id=LPAST1&t=demo', booked_at: '2026-11-24T19:02:00Z', delivered_at: '2026-11-27T01:40:00Z' },
     { id: 'LPAST2', name: 'Marco Diaz', phone: '(213) 555-0177', address: '3700 W 6th St Apt 8', zip: '90020', notes: '', zone: 'Koreatown store', pickup_label: 'Tue, Nov 24', pickup_window: '5 to 7pm', stage: 'canceled', no_show: true, weight_lbs: '', order_total: '', paid: false, first_order: 'no', booked_at: '2026-11-23T22:10:00Z', canceled_at: '2026-11-25T01:15:00Z' }
   ];
+  // made-up sales for the preview: about a year of orders, busier lately
+  let demoSalesCache = null;
+  function demoSales() {
+    if (demoSalesCache) return demoSalesCache;
+    let seed = 11; const rnd = () => (seed = (seed * 9301 + 49297) % 233280) / 233280;
+    const people = ['Sam Rivera', 'Jordan Lee', 'Priya Shah', 'Rosa Diaz', 'Ana Morales', 'Ben Carter', 'Tala Nguyen', 'Marco Diaz', 'Grace Kim', 'Leo Park', 'Mia Chen', 'Omar Haddad', 'Ivy Brooks', 'Noah Reyes'];
+    const srcs = ['instagram', 'instore', 'google', '', '', 'facebook'];
+    const out = [], now = Date.now();
+    for (let i = 0; i < 420; i++) {
+      const d = new Date(now - Math.pow(rnd(), 1.8) * 400 * 864e5); d.setHours(8 + Math.floor(rnd() * 15), Math.floor(rnd() * 60), 0, 0);
+      if (d.getTime() > now) continue;
+      const who = people[Math.floor(rnd() * people.length)], lbs = Math.round((9 + rnd() * 26) * 10) / 10;
+      const first = rnd() < 0.25, drop = rnd() < 0.2, ns = rnd() < 0.03, unpaid = now - d < 2 * 864e5 && rnd() < 0.4;
+      const total = ns ? 10 : Math.round((Math.max(lbs * 2.25, 30) + (first ? 0 : drop ? 6.99 : 13.98)) * 100) / 100;
+      out.push({ id: 'LD' + (1000 + i), name: who, phone: '21355501' + String(i % 100).padStart(2, '0'), booked: new Date(d - 864e5).toISOString(),
+        paid: unpaid ? '' : d.toISOString(), canceled: ns ? d.toISOString() : '', delivered: ns || unpaid ? '' : d.toISOString(), bill_sent: d.toISOString(),
+        bill_url: unpaid ? 'https://squareup.com/pay-invoice/demo' : '', method: unpaid ? '' : first ? 'payment link' : 'saved card',
+        stage: ns ? 'canceled' : unpaid ? 'folding' : 'delivered', no_show: ns, total, weighed: true, lbs: ns ? 0 : lbs,
+        zone: rnd() < 0.55 ? 'Koreatown store' : 'Van Nuys store', type: drop ? 'dropoff' : 'pickup', ret: drop ? 'delivery' : '', first: first ? 'yes' : 'no', sub: false,
+        src: srcs[Math.floor(rnd() * srcs.length)], heard: '' });
+    }
+    return (demoSalesCache = out);
+  }
   function demoApi(req) {
     const o = demoOrders.find(x => x.id === req.id);
     const copy = () => demoOrders.filter(x => x.stage !== 'canceled').map(x => Object.assign({}, x));
+    if (req.action === 'sales') return Promise.resolve({ ok: true, orders: copy(), sales: demoSales() });
     if (o && req.action === 'cancel') { if (o.stage !== 'booked' && o.stage !== 'on_the_way') return Promise.resolve({ ok: false, error: 'cant_cancel', orders: copy() }); o.canceled_from = o.stage; o.stage = 'canceled'; }
     if (o && req.action === 'uncancel' && o.stage === 'canceled') o.stage = o.canceled_from || 'booked';
     if (o && req.action === 'confirmed') o.confirmed = req.on !== false;
@@ -709,6 +790,286 @@ details.donecard[open]>.order{border-radius:0 0 14px 14px;margin-top:0;border-to
     b.disabled = true;
     run({ action: 'set_stage', id, stage: b.dataset.stage });
   });
+  /* ---------- Sales and Invoices (modeled on Square's Sales Report) ---------- */
+  // Every number comes from the Bookings sheet: a sale is an order on the day it was paid.
+  let view = 'orders', sales = null, salesAt = 0, salesErr = '', salesLoading = false;
+  let period = 'today', offset = 0, invFilter = 'all', invQ = '';
+  const invOpen = new Set();
+  const DAY = 864e5;
+  const usd = n => '$' + Number(n || 0).toLocaleString('en-US', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+  const usd0 = n => '$' + Math.round(Number(n) || 0).toLocaleString('en-US');
+  const sod = d => { const x = new Date(d); x.setHours(0, 0, 0, 0); return x; };
+  const addDays = (d, n) => { const x = new Date(d); x.setDate(x.getDate() + n); return x; };
+  const fmtDay = (d, o) => d.toLocaleDateString('en-US', Object.assign({ month: 'short', day: 'numeric' }, o || {}));
+  const fmtTime = d => d.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+
+  // [s, e) is the whole period `off` steps back; cut is how far into it we are (now, for the current one)
+  function rangeOf(p, off) {
+    const now = new Date(), y = now.getFullYear(), m = now.getMonth();
+    let s, e;
+    if (p === 'today') { s = addDays(sod(now), off); e = addDays(s, 1); }
+    else if (p === 'week') { s = addDays(sod(now), 7 * off - now.getDay()); e = addDays(s, 7); }
+    else if (p === 'month') { s = new Date(y, m + off, 1); e = new Date(y, m + off + 1, 1); }
+    else if (p === 'quarter') { const q = Math.floor(m / 3) * 3 + 3 * off; s = new Date(y, q, 1); e = new Date(y, q + 3, 1); }
+    else { s = new Date(y + off, 0, 1); e = new Date(y + off + 1, 0, 1); }
+    return { s, e, cut: off === 0 ? now : e };
+  }
+  // compared with: a day vs the same weekday a week earlier (like Square), anything else vs the one before.
+  // While a period is still running, compare the same stretch (Nov 1 to now vs Oct 1 to the same point).
+  function prevOf(p, r, off) {
+    const pr = p === 'today' ? { s: addDays(r.s, -7), e: addDays(r.e, -7) } : rangeOf(p, off - 1);
+    pr.full = pr.e;
+    pr.cut = off === 0 ? new Date(Math.min(pr.e.getTime(), pr.s.getTime() + (r.cut - r.s))) : pr.e;
+    return pr;
+  }
+  const inR = (iso, r, cut) => { if (!iso) return false; const t = Date.parse(iso); return t >= r.s && t < (cut || r.cut); };
+  const amt = x => Number(x.total) || 0;
+  const firstS = x => x.first === 'yes';
+  const tripsS = x => x.type !== 'dropoff' ? 2 : x.ret === 'store' ? 0 : 1;
+  // first-order free delivery is the only discount we give: count it the way Square shows Discounts & Comps
+  const discOf = x => {
+    if (x.no_show || !CONFIG.firstOrderOffer || !firstS(x) || !tripsS(x)) return 0;
+    return x.sub ? Number(PLAN.deliveryPerOrder) || 0 : tripFee * tripsS(x);
+  };
+  const serviceOf = x => x.no_show ? 'No-show fees' : x.sub ? 'Loads Weekly orders' : x.type === 'dropoff' ? 'Drop-off' : 'Pickup & delivery';
+  const SRC = { instagram: 'Instagram', ig: 'Instagram', facebook: 'Facebook', fb: 'Facebook', meta: 'Facebook', google: 'Google', tiktok: 'TikTok', nextdoor: 'Nextdoor', instore: 'Flyers in the stores', flyer: 'Flyers', qr: 'Flyers' };
+  const sourceOf = x => {
+    const s = String(x.src || '').toLowerCase().trim();
+    if (s) return SRC[s] || s.charAt(0).toUpperCase() + s.slice(1);
+    return x.heard ? x.heard + ' (they said)' : 'Not tracked';
+  };
+  function stats(r, cut) {
+    const paid = sales.filter(x => inR(x.paid, r, cut));
+    const done = paid.filter(x => !x.no_show);
+    const net = paid.reduce((a, x) => a + amt(x), 0), disc = paid.reduce((a, x) => a + discOf(x), 0);
+    const lbs = done.reduce((a, x) => a + (x.lbs || 0), 0);
+    const canceled = sales.filter(x => inR(x.canceled, r, cut));
+    return {
+      paid, net, disc, gross: net + disc, count: paid.length, avg: paid.length ? net / paid.length : 0,
+      lbs, avgLbs: done.length ? lbs / done.length : 0, fresh: done.filter(firstS).length,
+      booked: sales.filter(x => inR(x.booked, r, cut)).length,
+      canceled: canceled.filter(x => !x.no_show).length, noShows: canceled.filter(x => x.no_show).length
+    };
+  }
+  function delta(cur, prev, lowerIsBetter) {
+    if (!prev && !cur) return '<i class="flat">–</i>';
+    if (!prev) return '<i class="' + (lowerIsBetter ? 'down' : 'up') + '">New</i>';
+    const p = (cur - prev) / Math.abs(prev) * 100;
+    if (Math.abs(p) < 0.05) return '<i class="flat">0%</i>';
+    const good = lowerIsBetter ? p < 0 : p > 0;
+    return '<i class="' + (good ? 'up' : 'down') + '">' + (p > 0 ? '+' : '') + p.toFixed(2) + '%</i>';
+  }
+  function buckets(p, r) {
+    const hr = i => i === 0 ? '12AM' : i === 12 ? '12PM' : i < 12 ? i + 'AM' : (i - 12) + 'PM';
+    if (p === 'today') return { n: 24, key: t => new Date(t).getHours(), label: i => i % 3 === 2 ? hr(i) : '' };
+    if (p === 'week') return { n: 7, key: t => Math.round((sod(t) - r.s) / DAY), label: i => addDays(r.s, i).toLocaleDateString('en-US', { weekday: 'short' }) };
+    if (p === 'month') { const n = Math.round((r.e - r.s) / DAY); return { n, key: t => new Date(t).getDate() - 1, label: i => i === 0 || (i + 1) % 5 === 0 ? String(i + 1) : '' }; }
+    if (p === 'quarter') return { n: 14, key: t => Math.floor((sod(t) - r.s) / (7 * DAY)), label: i => i % 2 === 0 ? fmtDay(addDays(r.s, 7 * i)) : '' };
+    return { n: 12, key: t => new Date(t).getMonth(), label: i => new Date(2026, i, 1).toLocaleDateString('en-US', { month: 'short' }).charAt(0) };
+  }
+  function niceMax(v) {
+    const p = Math.pow(10, Math.floor(Math.log10(v)));
+    for (const m of [1, 2, 2.5, 5, 10]) if (m * p >= v) return m * p;
+    return 10 * p;
+  }
+  function chartSvg(p, r, pr) {
+    const b = buckets(p, r), bp = buckets(p, pr);
+    const cur = new Array(b.n).fill(0), prev = new Array(b.n).fill(0);
+    sales.forEach(x => {
+      if (inR(x.paid, r)) { const k = b.key(Date.parse(x.paid)); if (k >= 0 && k < b.n) cur[k] += amt(x) + discOf(x); }
+      if (inR(x.paid, pr, pr.full)) { const k = bp.key(Date.parse(x.paid)); if (k >= 0 && k < b.n) prev[k] += amt(x) + discOf(x); }
+    });
+    const top = niceMax(Math.max(50, ...cur, ...prev));
+    const W = 360, H = 190, L = 40, R = 6, T = 8, B = 22, ih = H - T - B, cw = (W - L - R) / b.n;
+    let g = '';
+    for (let i = 0; i <= 4; i++) {
+      const y = T + ih * (1 - i / 4);
+      g += '<line x1="' + L + '" x2="' + (W - R) + '" y1="' + y + '" y2="' + y + '" stroke="#e6e9e4"/>' +
+        '<text x="' + (L - 6) + '" y="' + (y + 4) + '" text-anchor="end">' + usd0(top * i / 4) + '</text>';
+    }
+    const bw = Math.max(1.5, Math.min(14, cw * 0.34));
+    for (let i = 0; i < b.n; i++) {
+      const x = L + cw * i + cw / 2;
+      if (prev[i]) { const h = ih * prev[i] / top; g += '<rect x="' + (x - bw - 0.5).toFixed(1) + '" y="' + (T + ih - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" fill="#b8c2bc"><title>' + usd(prev[i]) + '</title></rect>'; }
+      if (cur[i]) { const h = ih * cur[i] / top; g += '<rect x="' + (x + 0.5).toFixed(1) + '" y="' + (T + ih - h).toFixed(1) + '" width="' + bw.toFixed(1) + '" height="' + h.toFixed(1) + '" rx="1.5" fill="#c4235f"><title>' + usd(cur[i]) + '</title></rect>'; }
+      const lab = b.label(i);
+      if (lab) g += '<text x="' + x.toFixed(1) + '" y="' + (H - 6) + '" text-anchor="middle">' + esc(lab) + '</text>';
+    }
+    return '<svg viewBox="0 0 ' + W + ' ' + H + '" role="img" aria-label="Sales chart">' + g + '</svg>';
+  }
+  function rank(rows, keyFn) {
+    const m = new Map();
+    rows.forEach(x => { const k = keyFn(x); const v = m.get(k) || { k, n: 0, sum: 0 }; v.n++; v.sum += amt(x); m.set(k, v); });
+    return [...m.values()].sort((a, b) => b.sum - a.sum || b.n - a.n);
+  }
+  function breakdown(title, rows, keyFn, limit, unit) {
+    const list = rank(rows, keyFn).slice(0, limit || 8);
+    if (!list.length) return '';
+    const top = Math.max(...list.map(v => v.sum), 1);
+    return '<section class="scard"><h3>' + title + '</h3>' + list.map(v =>
+      '<div class="brow"><div><b>' + esc(v.k) + '</b><div class="bar"><i style="width:' + Math.max(2, v.sum / top * 100).toFixed(1) + '%"></i></div></div>' +
+      '<span>' + usd(v.sum) + '<small>' + v.n + ' ' + (unit || 'sale') + (v.n === 1 ? '' : 's') + '</small></span></div>').join('') + '</section>';
+  }
+  const PLABEL = { today: 'Today', week: 'Week', month: 'Month', quarter: 'Quarter', year: 'Year' };
+  function rangeTitle(p, r) {
+    const last = addDays(r.e, -1);
+    if (p === 'today') return r.s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: 'numeric' });
+    if (p === 'month') return r.s.toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+    if (p === 'year') return String(r.s.getFullYear());
+    if (p === 'quarter') return 'Q' + (Math.floor(r.s.getMonth() / 3) + 1) + ' ' + r.s.getFullYear() + ' (' + fmtDay(r.s) + ' to ' + fmtDay(last) + ')';
+    return fmtDay(r.s) + ' to ' + fmtDay(last, { year: 'numeric' });
+  }
+  function vsLine(p, pr, off) {
+    const last = addDays(pr.e, -1);
+    const what = p === 'today' ? pr.s.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric' })
+      : p === 'month' ? pr.s.toLocaleDateString('en-US', { month: 'long' }) : p === 'year' ? String(pr.s.getFullYear())
+      : fmtDay(pr.s) + ' to ' + fmtDay(last);
+    return 'vs ' + what + (off === 0 ? (p === 'today' ? ', up to ' + fmtTime(new Date()) : ', same point') : '');
+  }
+  function salesHead() {
+    return '<div class="stabs" role="tablist">' + Object.keys(PLABEL).map(k =>
+      '<button type="button" role="tab" data-period="' + k + '" class="' + (k === period ? 'on' : '') + '">' + PLABEL[k] + '</button>').join('') + '</div>';
+  }
+  function renderSales() {
+    const box = $('#sales'); if (!box) return;
+    if (!sales) {
+      box.innerHTML = salesHead() + (salesErr
+        ? '<p class="empty">' + esc(salesErr) + '<br><button class="pastbtn" style="max-width:240px;margin-top:14px" type="button" data-sretry>Try again</button></p>'
+        : '<p class="empty">Loading sales...</p>');
+      return;
+    }
+    const r = rangeOf(period, offset), pr = prevOf(period, r, offset);
+    const c = stats(r), pv = stats(pr, pr.cut), prevFull = stats(pr, pr.full);
+    const tile = (val, label, d) => '<div><b>' + val + '</b><span>' + label + '</span>' + d + '</div>';
+    let html = salesHead() +
+      '<div class="snav"><button type="button" data-step="-1" aria-label="Earlier">‹</button>' +
+      '<div class="srange"><b>' + esc(rangeTitle(period, r)) + '</b><span>' + esc(vsLine(period, pr, offset)) + '</span></div>' +
+      '<button type="button" data-step="1" aria-label="Later"' + (offset >= 0 ? ' disabled' : '') + '>›</button></div>' +
+      '<section class="scard"><h3>Sales summary</h3><div class="sgrid">' +
+      tile(usd(c.gross), 'Gross sales', delta(c.gross, pv.gross)) +
+      tile(usd(c.net), 'Net sales', delta(c.net, pv.net)) +
+      tile(c.count, 'Sales', delta(c.count, pv.count)) +
+      tile(usd(c.avg), 'Average sale', delta(c.avg, pv.avg)) +
+      tile(usd(0), 'Returns + refunds', '<i class="flat">Refunds are done in Square</i>') +
+      tile(usd(c.disc), 'Discounts (free first delivery)', delta(c.disc, pv.disc)) +
+      tile((Math.round(c.lbs * 10) / 10).toLocaleString('en-US') + ' lb', 'Pounds washed', delta(c.lbs, pv.lbs)) +
+      tile((Math.round(c.avgLbs * 10) / 10) + ' lb', 'Average order', delta(c.avgLbs, pv.avgLbs)) +
+      tile(c.fresh, 'New customers', delta(c.fresh, pv.fresh)) +
+      tile(c.booked, 'Bookings made', delta(c.booked, pv.booked)) +
+      '</div>' +
+      '<p class="sfoot">' + c.canceled + ' canceled · ' + c.noShows + ' no-show' + (c.noShows === 1 ? '' : 's') + ' in this period</p></section>' +
+      '<section class="scard"><h3>Gross sales</h3><div class="cnums"><div><span>' + esc(rangeTitle(period, r)) + '</span><b class="cur">' + usd(c.gross) + '</b></div>' +
+      '<div><span>Previous ' + (period === 'today' ? pr.s.toLocaleDateString('en-US', { weekday: 'long' }) : PLABEL[period].toLowerCase()) + '</span><b>' + usd(prevFull.gross) + '</b></div></div>' +
+      '<div class="chart">' + chartSvg(period, r, pr) + '</div>' +
+      '<p class="legend"><i class="lc"></i>This ' + (period === 'today' ? 'day' : PLABEL[period].toLowerCase()) + ' <i class="lp"></i>Previous</p></section>';
+    if (offset === 0) {
+      const owed = sales.filter(x => x.weighed && amt(x) > 0 && !x.paid && x.stage !== 'canceled');
+      if (owed.length) html += '<section class="scard owed"><h3>Waiting on payment</h3><div class="brow"><div><b>' + owed.length + ' order' + (owed.length === 1 ? '' : 's') +
+        '</b></div><span>' + usd(owed.reduce((a, x) => a + amt(x), 0)) + '</span></div><button class="pastbtn" type="button" data-goto-inv>See unpaid invoices</button></section>';
+    }
+    html += breakdown('By store', c.paid, x => storeName(x) || 'No store set') +
+      breakdown('By service', c.paid, serviceOf) +
+      breakdown('New vs returning', c.paid.filter(x => !x.no_show), x => firstS(x) ? 'New customers' : 'Returning customers', 2, 'order') +
+      breakdown('Where customers came from', c.paid.filter(x => !x.no_show), sourceOf, 8, 'order') +
+      breakdown('Top customers', c.paid, x => x.name || x.phone || 'Unknown', 5, 'order');
+    if (!c.paid.length) html += '<p class="empty">No sales in this period.</p>';
+    html += '<p class="sfoot" style="text-align:center">Sales count on the day they were paid. Loads Weekly monthly charges and refunds live in Square, not here.' +
+      (salesAt ? ' Updated ' + fmtTime(new Date(salesAt)) + '.' : '') + '</p>';
+    box.innerHTML = html;
+  }
+  async function loadSales() {
+    if (salesLoading) return;
+    salesLoading = true; salesErr = ''; renderSales(); renderInvoices();
+    try {
+      const data = await api({ action: 'sales' });
+      if (!data.ok && data.error === 'pin') { forgetPin(); return showPin('That PIN didn’t work.'); }
+      if (!data.ok || !Array.isArray(data.sales)) throw new Error(data.error || 'no sales');
+      sales = data.sales; salesAt = Date.now();
+    } catch (e) {
+      salesErr = 'Couldn’t load sales. Try again in a moment.';
+    } finally { salesLoading = false; renderSales(); renderInvoices(); }
+  }
+
+  /* invoices: every weighed order and no-show fee, newest first */
+  const billDate = x => x.bill_sent || x.paid || x.delivered || x.booked;
+  const invStatus = x => x.paid ? (x.method === 'covered' ? ['Covered by plan', 'plan'] : ['Paid', 'paid']) : x.stage === 'canceled' && !x.no_show ? ['Canceled', 'done'] : ['Unpaid', 'unpaid'];
+  const METHOD = { 'payment link': 'Paid by payment link', 'saved card': 'Charged to saved card', 'marked paid': 'Marked paid by staff (cash or Zelle)', covered: 'Covered by Loads Weekly' };
+  function renderInvoices() {
+    const box = $('#invoices'); if (!box) return;
+    if (!sales) {
+      box.innerHTML = salesErr ? '<p class="empty">' + esc(salesErr) + '<br><button class="pastbtn" style="max-width:240px;margin-top:14px" type="button" data-sretry>Try again</button></p>' : '<p class="empty">Loading invoices...</p>';
+      return;
+    }
+    const all = sales.filter(x => x.weighed).sort((a, b) => Date.parse(billDate(b) || 0) - Date.parse(billDate(a) || 0));
+    const unpaid = all.filter(x => !x.paid && x.stage !== 'canceled' && amt(x) > 0);
+    const mStart = new Date(new Date().getFullYear(), new Date().getMonth(), 1);
+    const paidMonth = all.filter(x => x.paid && Date.parse(x.paid) >= mStart);
+    const q = invQ.trim().toLowerCase(), qd = q.replace(/\D/g, '');
+    const shown = all.filter(x => invFilter === 'unpaid' ? unpaid.includes(x) : invFilter === 'paid' ? !!x.paid : true)
+      .filter(x => !q || (x.name || '').toLowerCase().includes(q) || x.id.toLowerCase().includes(q) || (qd.length >= 3 && x.phone.includes(qd)));
+    let html = '<div class="invtop"><div><span>Unpaid</span><b class="' + (unpaid.length ? 'owe' : '') + '">' + usd(unpaid.reduce((a, x) => a + amt(x), 0)) + '</b><small>' + unpaid.length + ' invoice' + (unpaid.length === 1 ? '' : 's') + '</small></div>' +
+      '<div><span>Paid this month</span><b>' + usd(paidMonth.reduce((a, x) => a + amt(x), 0)) + '</b><small>' + paidMonth.length + ' invoice' + (paidMonth.length === 1 ? '' : 's') + '</small></div></div>' +
+      '<div class="stabs">' + [['all', 'All'], ['unpaid', 'Unpaid'], ['paid', 'Paid']].map(([k, l]) => '<button type="button" data-inv="' + k + '" class="' + (k === invFilter ? 'on' : '') + '">' + l + '</button>').join('') + '</div>' +
+      '<input class="pastq" type="search" id="invq" placeholder="Search name, phone or order #" value="' + esc(invQ) + '">';
+    let day = '';
+    html += shown.slice(0, 300).map(x => {
+      const d = billDate(x) ? new Date(billDate(x)) : null;
+      const dl = d ? d.toLocaleDateString('en-US', { weekday: 'short', month: 'short', day: 'numeric', year: d.getFullYear() === new Date().getFullYear() ? undefined : 'numeric' }) : 'No date';
+      const head = dl !== day ? '<div class="pastday">' + esc(dl) + '</div>' : ''; day = dl;
+      const st = invStatus(x), open = invOpen.has(x.id);
+      const lines = [
+        ['Order', x.id], ['Service', serviceOf(x).replace(/ fees$/, ' fee')], ['Store', storeName(x) || '–'],
+        x.lbs ? ['Weight', x.lbs + ' lb'] : null,
+        discOf(x) ? ['Discount', usd(discOf(x)) + ' free first delivery'] : null,
+        x.bill_sent ? ['Bill sent', new Date(x.bill_sent).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' })] : null,
+        x.paid ? ['Paid', new Date(x.paid).toLocaleString('en-US', { month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit' }) + (METHOD[x.method] ? ' · ' + METHOD[x.method] : '')] : null,
+        x.phone ? ['Phone', '<a href="tel:' + esc(x.phone) + '">' + esc(x.phone.replace(/(\d{3})(\d{3})(\d{4})/, '($1) $2-$3')) + '</a>'] : null
+      ].filter(Boolean);
+      return head + '<details class="donecard inv" data-inv-id="' + esc(x.id) + '"' + (open ? ' open' : '') + '><summary class="mini"><b>' + esc(x.name || 'No name') + '</b>' +
+        '<span><em class="chip ' + st[1] + '">' + st[0] + '</em> ' + usd(amt(x)) + '</span></summary>' +
+        '<div class="order invbody">' + lines.map(l => '<div class="brow"><span>' + l[0] + '</span><div>' + (l[0] === 'Phone' ? l[1] : esc(l[1])) + '</div></div>').join('') +
+        (x.bill_url && !x.paid ? '<a class="textlink" style="margin-top:12px" href="' + esc(x.bill_url) + '" target="_blank" rel="noopener">Open the payment link</a>' : '') +
+        '</div></details>';
+    }).join('');
+    if (!shown.length) html += '<p class="empty">' + (all.length ? 'No invoices match.' : 'No invoices yet. They show up here once an order is weighed.') + '</p>';
+    if (shown.length > 300) html += '<p class="sfoot" style="text-align:center">Showing the newest 300. Search to find older ones.</p>';
+    const hadFocus = document.activeElement && document.activeElement.id === 'invq', pos = hadFocus ? document.activeElement.selectionStart : 0;
+    box.innerHTML = html;
+    if (hadFocus) { const i = $('#invq'); i.focus(); try { i.setSelectionRange(pos, pos); } catch (e) {} }
+  }
+
+  function setView(v, keepScroll) {
+    view = ['sales', 'invoices'].includes(v) ? v : 'orders';
+    document.body.classList.toggle('v-sales', view === 'sales');
+    document.body.classList.toggle('v-invoices', view === 'invoices');
+    document.querySelectorAll('[data-view]').forEach(b => b.classList.toggle('on', b.dataset.view === view));
+    $('header h1').textContent = view === 'sales' ? 'Sales' : view === 'invoices' ? 'Invoices' : 'Today’s loads';
+    try { history.replaceState(null, '', view === 'orders' ? location.pathname + location.search : '#' + view); } catch (e) {}
+    if (view !== 'orders') {
+      renderSales(); renderInvoices();
+      if (!sales || Date.now() - salesAt > 60000) loadSales();
+    }
+    if (!keepScroll) window.scrollTo(0, 0);
+  }
+  document.querySelectorAll('[data-view]').forEach(b => b.addEventListener('click', () => setView(b.dataset.view)));
+  $('#sales').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.period) { period = t.dataset.period; offset = 0; return renderSales(); }
+    if (t.dataset.step) { offset = Math.min(0, offset + Number(t.dataset.step)); return renderSales(); }
+    if (t.hasAttribute('data-sretry')) return loadSales();
+    if (t.hasAttribute('data-goto-inv')) { invFilter = 'unpaid'; return setView('invoices'); }
+  });
+  $('#invoices').addEventListener('click', e => {
+    const t = e.target.closest('button'); if (!t) return;
+    if (t.dataset.inv) { invFilter = t.dataset.inv; return renderInvoices(); }
+    if (t.hasAttribute('data-sretry')) return loadSales();
+  });
+  $('#invoices').addEventListener('input', e => { if (e.target.id === 'invq') { invQ = e.target.value; renderInvoices(); } });
+  $('#invoices').addEventListener('toggle', e => {
+    const d = e.target.closest && e.target.closest('details[data-inv-id]'); if (!d) return;
+    if (d.open) invOpen.add(d.dataset.invId); else invOpen.delete(d.dataset.invId);
+  }, true);
+
   // Refresh reloads the whole page: newest orders and the newest version of the app. The PIN is remembered.
   $('#refresh').addEventListener('click', () => {
     const b = $('#refresh'); b.disabled = true; b.textContent = 'Refreshing...';
@@ -727,22 +1088,24 @@ details.donecard[open]>.order{border-radius:0 0 14px 14px;margin-top:0;border-to
     run({ action: 'list' });
   });
   // When a new version of this page goes live, reload so every phone is on the latest.
-  const PAGE_VERSION = '2026-11-27a';
+  const PAGE_VERSION = '2026-11-29a';
   async function checkVersion() {
     try {
       const v = (await (await fetch('version.txt', { cache: 'no-store' })).text()).trim();
-      const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#list input');
+      const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('main input');
       if (v && v !== PAGE_VERSION && !busy && !typing) location.reload();
     } catch (e) {}
   }
   setInterval(() => {
     checkVersion();
-    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('#list input');
+    const typing = document.activeElement && document.activeElement.closest && document.activeElement.closest('main input');
     if (!document.hidden && !$('#app').hidden && !typing) run({ action: 'list' });
+    if (!document.hidden && !$('#app').hidden && view !== 'orders' && !typing && Date.now() - salesAt > 120000) loadSales();
   }, 30000);
   document.addEventListener('visibilitychange', () => { if (!document.hidden && !$('#app').hidden) run({ action: 'list' }); });
 
   if (PREVIEW || pin) run({ action: 'list' }); else showPin();
+  if (/^#(sales|invoices)$/.test(location.hash)) setView(location.hash.slice(1), true);
 })();
 </script>
 </body>

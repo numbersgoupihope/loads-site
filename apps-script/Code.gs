@@ -224,6 +224,7 @@ function staff_(req) {
     }
     const out = { ok: !error, orders: list_() };
     if (req.action === 'history') out.history = history_();
+    if (req.action === 'sales') out.sales = sales_();
     if (error) out.error = error;
     if (message) out.message = message;
     if (bill) out.bill = bill;
@@ -473,6 +474,30 @@ function history_() {
     .sort(function (a, b) { return when(b).getTime() - when(a).getTime(); })
     .slice(0, 400)
     .map(function (r) { return staffRow_(t, r, tz); });
+}
+
+// Sales report and invoices in the staff app: one compact row per real booking (test orders left out).
+// The app does the math (periods, comparisons, charts), so this stays a plain read of the Sheet.
+function sales_() {
+  const t = table_('Bookings');
+  if (!t) return [];
+  return t.rows
+    .filter(function (r) { return r.booking_id && !/^test\b/i.test(String(r.name || '').trim()); })
+    .map(function (r) {
+      const hasTotal = r.order_total !== '' && r.order_total != null && isFinite(Number(r.order_total));
+      const total = hasTotal ? Number(r.order_total) : (r.no_show_at ? Number(r.square_bill_total) || 0 : 0);
+      const method = !r.paid_at ? '' : r.square_invoice_id ? 'payment link' : r.square_payment_id ? 'saved card'
+        : Number(r.square_bill_total) === 0 && r.bill_sent_at ? 'covered' : 'marked paid';
+      return {
+        id: String(r.booking_id), name: String(r.name || ''), phone: String(r.phone || '').replace(/\D/g, '').slice(-10),
+        booked: iso_(r.received_at), paid: iso_(r.paid_at), canceled: iso_(r.canceled_at), delivered: iso_(r.delivered_at),
+        bill_sent: iso_(r.bill_sent_at), bill_url: String(r.square_bill_url || ''), method: method,
+        stage: String(r.stage || 'booked'), no_show: !!r.no_show_at, total: total, weighed: hasTotal || !!r.no_show_at,
+        lbs: Number(r.weight_lbs) || 0, zone: String(r.zone || ''), type: String(r.order_type || 'pickup'), ret: String(r.return_method || ''),
+        first: String(r.first_order || r.first_order_offer || ''), sub: String(r.subscriber) === 'yes',
+        src: String(r.utm_source || r.first_utm_source || ''), heard: String(r.heard || '')
+      };
+    });
 }
 
 function staffRow_(t, r, tz) {
