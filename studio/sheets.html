@@ -1,0 +1,82 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>POV: someone else folds it (fitted sheet)</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:270px;font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+.flap{position:absolute;box-sizing:border-box;border:8px solid #14251f}
+.flap::after{content:'';position:absolute;inset:14px;border:5px dashed rgba(20,37,31,.28);border-radius:inherit}
+.stack .it{position:absolute;left:0;width:480px;height:84px;border-radius:20px;border:8px solid #14251f;box-sizing:border-box}
+.stack .it::before{content:'';position:absolute;left:24px;right:24px;top:14px;bottom:14px;border:4px dashed rgba(20,37,31,.25);border-radius:12px}
+.you{left:70px;top:1210px;width:210px;font-size:34px;font-weight:700;line-height:1.1;color:#4d6b5f}
+.you b{display:block;font-size:150px;font-weight:800;font-stretch:80%;color:#c4235f;line-height:.9;margin-top:6px}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">POV: someone<br>else <span class="serif">folds it.</span></div>
+<div class="abs you">Folded<br>by you:<b>0</b></div>
+<div class="abs stack" id="stack" style="left:300px;top:0;width:480px;height:1920px"></div>
+<div class="abs" id="sheet" style="left:0;top:0;width:1080px;height:1920px"></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 8.0, CYC = 1.0;
+// fitted sheets: front colour and the slightly darker underside
+const COLORS = ['#f2a5c0', '#b9d6bb', '#2c5f55', '#faf6ef'];
+const BACKS = ['#e48aab', '#9fc2a2', '#234d45', '#e6dfd2'];
+const STACK_TOP = 1200, ITEM = 76, R = 70;          // R: the elastic pocket corners
+const W = 640, H = 460, X0 = 220, Y0 = 650;          // the sheet laid out flat
+$('#stack').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="it" id="k${i}"></div>`).join('');
+$('#sheet').innerHTML = ['a', 'b'].map(k => `<div class="flap" id="${k}"></div>`).join('');
+// pocket shading on the given corners ('tl','bl','tr','br')
+const pocket = (corners, c) => corners.map(k => `radial-gradient(circle at ${k[1] === 'l' ? 0 : 100}% ${k[0] === 't' ? 0 : 100}%, rgba(20,37,31,.16) 0 96px, rgba(20,37,31,0) 97px)`).concat([`linear-gradient(${c},${c})`]).join(',');
+function box(id, x, y, w, h, bg, tf, origin, rad, o = 1) {
+  Object.assign($(id).style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', background: bg, transform: tf, transformOrigin: origin, borderRadius: rad, opacity: o });
+}
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  const c = Math.floor(t / CYC), u = t - c * CYC;
+  const col = COLORS[c % 4], back = BACKS[c % 4];
+  const shift = E.inOut(prog(u, 0.82, 0.18)) * ITEM;
+  for (let i = 0; i < 12; i++) {
+    const k = $('#k' + i);
+    k.style.background = COLORS[((c - 1 - i) % 4 + 4) % 4];
+    k.style.transform = `translate(0px, ${STACK_TOP + i * ITEM + shift}px)`;
+  }
+  $('#b').style.opacity = 1;
+  if (u < 0.30) {
+    // tossed in from the left, then fold 1: right half over the left, the pocket corners tuck into each other
+    const e = E.out(prog(u, 0, 0.12)), dx = lerp(-1100, 0, e), rot = lerp(-12, 0, e);
+    const f = E.inOut(prog(u, 0.12, 0.18)), k = Math.cos(f * Math.PI);
+    box('#a', X0 + dx, Y0, W / 2, H, pocket(['tl', 'bl'], col), `rotate(${rot}deg)`, '100% 50%', `${R}px 0 0 ${R}px`);
+    box('#b', X0 + W / 2 + dx, Y0, W / 2, H, k >= 0 ? pocket(['tr', 'br'], col) : pocket(['tl', 'bl'], back), `rotate(${rot}deg) scaleX(${k})`, '0% 50%', `0 ${R}px ${R}px 0`);
+  } else if (u < 0.46) {
+    // fold 2: bottom half up
+    const f = E.inOut(prog(u, 0.30, 0.16)), k = Math.cos(f * Math.PI);
+    box('#a', X0, Y0, W / 2, H / 2, pocket(['tl'], back), '', '50% 100%', `${R}px 22px 0 0`);
+    box('#b', X0, Y0 + H / 2, W / 2, H / 2, k >= 0 ? pocket(['bl'], back) : pocket(['tl'], col), `scaleY(${k})`, '50% 0%', k >= 0 ? `0 0 22px ${R}px` : `${R}px 22px 0 0`);
+  } else if (u < 0.62) {
+    // fold 3: bottom half up again, into a neat folded rectangle
+    const f = E.inOut(prog(u, 0.46, 0.16)), k = Math.cos(f * Math.PI);
+    box('#a', X0, Y0, W / 2, H / 4, col, '', '50% 100%', '28px 28px 0 0');
+    box('#b', X0, Y0 + H / 4, W / 2, H / 4, k >= 0 ? col : back, `scaleY(${k})`, '50% 0%', k >= 0 ? '0 0 28px 28px' : '28px 28px 0 0');
+  } else {
+    // drop onto the stack and settle as a folded sheet
+    $('#b').style.opacity = 0;
+    const landed = u >= 0.84;
+    const d = E.in(prog(u, 0.62, 0.22));
+    const sq = land(prog(u, 0.84, 0.12));
+    const w = landed ? 480 : lerp(W / 2, 480, d), h = (landed ? ITEM + 8 : lerp(H / 4, ITEM + 8, d)) * sq.sy;
+    const x = landed ? 300 : lerp(X0, 300, d);
+    const y = landed ? STACK_TOP - ITEM + shift + (ITEM + 8) * (1 - sq.sy) : lerp(Y0, STACK_TOP - ITEM, d);
+    box('#a', x, y, w, h, landed ? col : back, '', '50% 50%', '20px');
+  }
+}
+seek(0);
+</script>
+</body></html>

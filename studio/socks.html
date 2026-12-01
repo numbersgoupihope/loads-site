@@ -1,0 +1,90 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>POV: someone else folds it (socks)</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:270px;font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+.stack .it{position:absolute;left:0;width:380px;height:84px;border-radius:30px 40px 40px 30px;border:8px solid #14251f;box-sizing:border-box;overflow:hidden}
+.stack .it::before{content:'';position:absolute;left:0;top:0;bottom:0;width:86px;background:rgba(255,255,255,.55);border-right:6px solid #14251f}
+.box{position:absolute;box-sizing:border-box;border:8px solid #14251f;border-radius:30px 40px 40px 30px;overflow:hidden}
+.box::before{content:'';position:absolute;left:0;top:0;bottom:0;width:22%;background:rgba(255,255,255,.55);border-right:6px solid #14251f}
+.you{left:70px;top:1210px;width:210px;font-size:34px;font-weight:700;line-height:1.1;color:#4d6b5f}
+.you b{display:block;font-size:150px;font-weight:800;font-stretch:80%;color:#c4235f;line-height:.9;margin-top:6px}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">POV: someone<br>else <span class="serif">folds it.</span></div>
+<div class="abs you">Folded<br>by you:<b>0</b></div>
+<div class="abs stack" id="stack" style="left:350px;top:0;width:380px;height:1920px"></div>
+<svg class="abs" id="sk" viewBox="0 0 1080 1920" width="1080" height="1920" style="left:0;top:0;overflow:visible"></svg>
+<div class="box" id="fold"></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 8.0, CYC = 1.0;
+// pairs: body, cuff, darker underside (no pink stripes: those belong to Lefty and Righty)
+const PAIRS = [['#b9d6bb', '#faf6ef', '#9fc2a2'], ['#2c5f55', '#b9d6bb', '#234d45'], ['#f2e2d5', '#c4235f', '#e3cbb8'], ['#faf6ef', '#2c5f55', '#e6dfd2']];
+const STACK_TOP = 1200, ITEM = 76, S = 1.4;
+const OX = 540 - 159 * S, FOLD = 200;            // sock drawn so its middle sits at x 540; ankle fold line at y 200 (sock units)
+const OY = 900 - FOLD * S;
+const O = '#14251f';
+const BODY = 'M62 24 L166 24 L166 206 C166 228 178 238 200 242 L222 246 C254 252 262 300 240 324 C230 336 212 342 194 342 L98 342 C72 342 56 322 56 296 Z';
+const sockG = (c, cuff, extra = '') => `<g ${extra}><path d="${BODY}" fill="${c}" stroke="${O}" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M62 24 L166 24 L166 78 L62 78 Z" fill="${cuff}" stroke="${O}" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M62 52 L166 52" stroke="${c}" stroke-width="9" opacity=".7"/>
+  <path d="M200 244 C232 248 252 270 248 300 C246 316 236 332 214 338 C228 314 226 274 200 244 Z" fill="${O}" opacity=".12"/></g>`;
+$('#sk').innerHTML = `<defs><clipPath id="up"><rect x="0" y="-20" width="320" height="${FOLD + 20}"/></clipPath><clipPath id="lo"><rect x="0" y="${FOLD}" width="320" height="200"/></clipPath></defs><g id="live"></g>`;
+$('#stack').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="it" id="k${i}"></div>`).join('');
+const at = (x, y, s = S, r = 0) => `transform="translate(${x} ${y}) rotate(${r} ${159 * s} ${183 * s}) scale(${s})"`;
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  const c = Math.floor(t / CYC), u = t - c * CYC;
+  const [col, cuff, back] = PAIRS[c % 4];
+  const shift = E.inOut(prog(u, 0.82, 0.18)) * ITEM;
+  for (let i = 0; i < 12; i++) {
+    const k = $('#k' + i);
+    k.style.background = PAIRS[((c - 1 - i) % 4 + 4) % 4][0];
+    k.style.transform = `translate(0px, ${STACK_TOP + i * ITEM + shift}px)`;
+  }
+  const live = $('#live'), fold = $('#fold');
+  if (u < 0.30) {
+    // two socks slide in from opposite sides and snap into a pair
+    fold.style.opacity = 0;
+    const a = E.out(prog(u, 0, 0.16)), b = E.out(prog(u, 0.03, 0.16));
+    const snap = E.back(prog(u, 0.18, 0.12));
+    const ax = OX + lerp(-900, -26, a) + 26 * snap, bx = OX + lerp(900, 26, b) - 26 * snap;
+    const sq = land(prog(u, 0.27, 0.2));
+    live.innerHTML = sockG(col, cuff, at(ax, OY, S, lerp(-14, 0, a))) + sockG(col, cuff, at(bx, OY - 14 * (1 - snap), S, lerp(14, 0, b)));
+    live.setAttribute('transform', `translate(540 ${OY + 342 * S}) scale(${sq.sx} ${sq.sy}) translate(-540 ${-(OY + 342 * S)})`);
+  } else if (u < 0.62) {
+    // the pair folds at the ankle: leg and cuff flip down over the foot
+    fold.style.opacity = 0;
+    live.setAttribute('transform', '');
+    const f = E.inOut(prog(u, 0.32, 0.18)), k = Math.cos(f * Math.PI);
+    const pair = (cc, extra) => sockG(cc, cuff, `transform="translate(10 -8)"`) + sockG(cc, cuff, extra || '');
+    const lower = `<g clip-path="url(#lo)">${pair(col)}</g>`;
+    const upper = `<g transform="translate(0 ${FOLD}) scale(1 ${k}) translate(0 ${-FOLD})"><g clip-path="url(#up)">${pair(k >= 0 ? col : back)}</g></g>`;
+    const sq = land(prog(u, 0.5, 0.2));
+    live.innerHTML = `<g transform="translate(${OX} ${OY}) scale(${S * sq.sx} ${S * sq.sy})">${lower}${upper}</g>`;
+  } else {
+    // folded pair drops onto the stack
+    live.innerHTML = '';
+    const landed = u >= 0.84;
+    const d = E.in(prog(u, 0.62, 0.22));
+    const sq = land(prog(u, 0.84, 0.12));
+    const x0 = OX + 56 * S, y0 = OY + FOLD * S, w0 = 210 * S, h0 = 150 * S;
+    const w = landed ? 380 : lerp(w0, 380, d), h = (landed ? ITEM + 8 : lerp(h0, ITEM + 8, d)) * sq.sy;
+    const x = landed ? 350 : lerp(x0, 350, d);
+    const y = landed ? STACK_TOP - ITEM + shift + (ITEM + 8) * (1 - sq.sy) : lerp(y0, STACK_TOP - ITEM, d);
+    Object.assign(fold.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', background: landed ? col : back, opacity: 1 });
+  }
+}
+seek(0);
+</script>
+</body></html>
