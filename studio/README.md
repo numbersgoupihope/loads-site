@@ -58,7 +58,7 @@ Business (from the backend, which emails "Loads weekly stats (data)" to mick.mat
 
 Rules:
 - Each week: about 4 videos in formats that are working + about 3 experiments (new format, new hook style, new character bit).
-- **Folding loops are a weekly fixture** (Mick, 11/30): the towels loop went to 12k views overnight with no boost. Plan 2 to 3 "POV: someone else folds it." loops a week, one of them in the Sunday 10:19pm slot. Keep the hook, 8 s length, cream palette and seamless loop; change only the item folded (towels, hoodies, fitted sheet, socks so far; next ideas: T-shirts, jeans, a duvet cover, a baby onesie). They count toward the "working" four. Drop back if their watch % and reach fall below the account median for two weeks.
+- **Folding loops are a weekly fixture** (decided 11/30): the towels loop went to 12k views overnight with no boost. Plan 2 to 3 "POV: someone else folds it." loops a week, one of them in the Sunday 10:19pm slot. Keep the hook, 8 s length, cream palette and seamless loop; change only the item folded (towels, hoodies, fitted sheet, socks so far; next ideas: T-shirts, jeans, a duvet cover, a baby onesie). They count toward the "working" four. Drop back if their watch % and reach fall below the account median for two weeks.
 - A format that sits below the account's median on both watch % and sends for two weeks gets dropped. A format in the top quarter gets a follow-up or a series.
 - The first three weeks are directional only: a new account's reach is small and noisy. Look for big gaps, not small ones.
 - Change one thing at a time when testing (hook, length, palette, character), and note it in `content-log.csv`.
