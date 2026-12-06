@@ -1,0 +1,163 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>LA winter survival guide</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.hook{left:84px;top:300px;transform-origin:0 50%}
+.hook small{display:block;font-size:34px;font-weight:700;letter-spacing:.16em;color:#c4235f;margin-bottom:14px}
+.hook b{display:block;font-size:176px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.hook .serif{display:block;font-size:190px;color:#c4235f;line-height:.92}
+.kick{left:84px;top:300px;font-size:30px;font-weight:700;letter-spacing:.16em;color:#4d6b5f}
+.item{left:84px;top:360px;width:876px;transform-origin:0 50%}
+.item .n{font-size:40px;font-weight:700;letter-spacing:.1em;color:#c4235f;margin-bottom:14px}
+.item .t{font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.endt{left:84px;top:330px;transform-origin:0 50%}
+.endt b{display:block;font-size:176px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.endt .serif{display:block;font-size:190px;color:#c4235f;line-height:.92}
+.url{left:84px;top:820px;background:#183a2e;color:#f3ede2;border-radius:999px;padding:22px 42px;font-size:48px;font-weight:700;transform-origin:0 50%}
+.bl{left:560px;top:1140px;width:420px;height:500px;transform-origin:50% 100%}
+.prop{left:0;top:0;transform-origin:50% 50%}
+.read{left:310px;top:1170px;font-size:150px;font-weight:800;font-stretch:80%;color:#c4235f;letter-spacing:-.02em;transform-origin:0 50%}
+.flake{width:44px;height:44px;left:0;top:0}
+.hw{left:0;top:0;width:400px;height:420px;transform-origin:50% 50%}
+</style></head><body>
+<!-- "snow" drifting in the background (LA's version) -->
+<div id="snow"></div>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+
+<div class="abs hook" id="hook"><small>BY BIG LOAD</small><b>LA winter</b><span class="serif">survival guide.</span></div>
+<div class="abs kick" id="kick">LA WINTER SURVIVAL GUIDE</div>
+<div class="abs item" id="it0"><div class="n">STEP 1</div><div class="t">Panic. It's 61°.</div></div>
+<div class="abs item" id="it1"><div class="n">STEP 2</div><div class="t">Switch to a hot matcha.</div></div>
+<div class="abs item" id="it2"><div class="n">STEP 3</div><div class="t">Scarf. Indoors.</div></div>
+<div class="abs item" id="it3"><div class="n">STEP 4</div><div class="t">Leave the hoodie pile to us.</div></div>
+<div class="abs endt" id="endt"><b>Stay warm</b><span class="serif">out there, LA.</span></div>
+<div class="abs url" id="url">loadspickup.com</div>
+
+<!-- thermometer -->
+<svg class="abs prop" id="thermo" viewBox="0 0 140 440" width="140" height="440" style="left:130px;top:1110px;overflow:visible">
+  <rect x="40" y="10" width="60" height="330" rx="30" fill="#faf6ef" stroke="#14251f" stroke-width="9"/>
+  <circle cx="70" cy="370" r="54" fill="#c4235f" stroke="#14251f" stroke-width="9"/>
+  <rect id="merc" x="56" y="60" width="28" height="300" rx="14" fill="#c4235f"/>
+  <circle cx="70" cy="370" r="44" fill="#c4235f"/>
+  <g stroke="#14251f" stroke-width="6" stroke-linecap="round"><path d="M100 70 L118 70 M100 120 L114 120 M100 170 L118 170 M100 220 L114 220 M100 270 L118 270"/></g>
+  <circle cx="56" cy="356" r="12" fill="#fff" opacity=".45"/>
+</svg>
+<div class="abs read" id="read">75°</div>
+<div id="pile"></div>
+
+<div class="abs bl" id="bl"></div>
+
+<script src="lib.js"></script>
+<script>
+$('#bl').innerHTML = bigLoadSVG('big');
+const big = $('#big');
+const DUR = 11.0;
+const IT = [[1.7, 3.6], [3.6, 5.6], [5.6, 7.5], [7.5, 9.1]];
+const END = 9.1;
+const BS = 1.25, mouth = { x: 770, y: 1640 - (500 - 118) * BS };
+// steam on the cup, and a striped scarf, added to Big Load's drawing
+const cup = big.querySelector('.cup');
+cup.insertAdjacentHTML('beforeend', `<g class="steam" fill="none" stroke="#9aa89f" stroke-width="7" stroke-linecap="round">
+  <path d="M384 168 C374 150 394 140 384 120"/><path d="M398 166 C388 146 410 134 398 108"/><path d="M412 168 C402 150 422 140 412 122"/></g>`);
+const ice = [...cup.querySelectorAll('rect')].slice(0, 2);
+big.querySelector('.face').insertAdjacentHTML('beforebegin', `<g class="scarf">
+  <path d="M138 150 C170 176 250 176 282 150 L286 186 C252 212 168 212 134 186 Z" fill="#c4235f" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M164 172 L160 204 M196 180 L194 212 M228 180 L230 212 M258 172 L262 204" stroke="#f3ede2" stroke-width="9"/>
+  <g class="tail"><path d="M236 190 L270 192 L262 268 C261 274 256 276 250 276 L236 276 C230 276 226 272 227 266 Z" fill="#c4235f" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M232 222 L266 222 M230 248 L264 248" stroke="#f3ede2" stroke-width="9"/></g></g>`);
+const scarf = big.querySelector('.scarf'), tail = big.querySelector('.tail'), steam = big.querySelector('.steam');
+// snowflakes
+const flakeSVG = c => `<svg viewBox="0 0 44 44"><g stroke="${c}" stroke-width="5" stroke-linecap="round"><path d="M22 4 L22 40 M6 13 L38 31 M6 31 L38 13"/></g></svg>`;
+$('#snow').innerHTML = Array.from({ length: 16 }, (_, i) => `<div class="abs flake" id="fl${i}">${flakeSVG(i % 3 ? '#b9d6bb' : '#f2a5c0')}</div>`).join('');
+// the hoodie pile for step 4
+const HC = ['#2c5f55', '#f2a5c0', '#b9d6bb'];
+$('#pile').innerHTML = HC.map((c, i) => `<div class="abs hw" id="hw${i}">${hoodieSVG('hd' + i, c)}</div>`).join('');
+const PILE = [{ x: 110, y: 1220, r: -8 }, { x: 150, y: 1160, r: 9 }, { x: 115, y: 1100, r: -4 }];
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  for (let i = 0; i < 16; i++) {
+    const sp = 70 + (i % 4) * 25, ph = (t * sp + i * 173) % 2100 - 100;
+    put('#fl' + i, { x: (i * 131) % 1040 + Math.sin(t * 1.1 + i) * 30, y: ph, r: t * 40 * (i % 2 ? 1 : -1), s: 0.7 + (i % 3) * 0.25, o: 0.55 });
+  }
+  // hook, kicker, steps, end card (same rhythm as the Thanksgiving guide)
+  const hIn = E.out(prog(t, -0.2, 0.4)), hOut = E.in(prog(t, IT[0][0] - 0.2, 0.2));
+  put('#hook', { y: (1 - hIn) * 70 - hOut * 60, o: hIn * (1 - hOut) });
+  const kIn = E.out(prog(t, IT[0][0], 0.3)), kOut = E.in(prog(t, END - 0.2, 0.2));
+  put('#kick', { o: kIn * (1 - kOut) });
+  IT.forEach(([a, b], i) => {
+    const qi = E.out(prog(t, a, 0.35)), qo = E.in(prog(t, b - 0.18, 0.18));
+    put('#it' + i, { y: (1 - qi) * 120 - qo * 120, o: qi * (1 - qo) * (t >= a ? 1 : 0) });
+  });
+  const eIn = E.out(prog(t, END + 0.1, 0.4));
+  put('#endt', { y: (1 - eIn) * 70, o: eIn });
+  const uIn = E.back(prog(t, END + 0.6, 0.45));
+  put('#url', { s: Math.max(0.001, uIn), o: prog(t, END + 0.6, 0.1) });
+
+  // ---- step 1: thermometer drops from 75 to 61, Big Load starts shivering
+  const [a1, b1] = IT[0];
+  const thIn = E.back(prog(t, a1 + 0.05, 0.4)), thOut = E.in(prog(t, b1 - 0.22, 0.22));
+  const on1 = t >= a1 && t < b1;
+  put('#thermo', { s: Math.max(0.001, thIn) * (1 - thOut), o: on1 ? 1 : 0, r: on1 && t > a1 + 1.2 ? Math.sin(t * 50) * 2 : 0 });
+  const drop = E.inOut(prog(t, a1 + 0.35, 0.85));
+  const temp = Math.round(lerp(75, 61, drop));
+  const mh = lerp(300, 120, drop);
+  $('#merc').setAttribute('y', 360 - mh); $('#merc').setAttribute('height', mh);
+  $('#read').textContent = temp + '°';
+  const rIn = E.back(prog(t, a1 + 0.2, 0.35));
+  put('#read', { s: Math.max(0.001, rIn) * (1 - thOut) * (1 + (drop >= 1 ? 0.08 * Math.sin(prog(t, a1 + 1.2, 0.3) * Math.PI) : 0)), o: on1 ? 1 : 0 });
+  const shiver = t >= a1 + 1.1 ? (t < END ? 1 : 1 - prog(t, END, 0.4)) * (t < a1 + 1.9 ? 1 : 0.35) : 0;
+
+  // ---- step 2: the ice pops out, steam rises, a careful sip
+  const [a2] = IT[1];
+  ice.forEach((r, i) => {
+    const q = prog(t, a2 + 0.3 + i * 0.12, 0.55);
+    const dx = (i ? 1 : -1) * 120 * q, dy = -260 * q + 420 * q * q;
+    r.setAttribute('transform', `translate(${dx} ${dy}) rotate(${q * 300 * (i ? 1 : -1)} ${389 + i * 15} ${206 + i * 5})`);
+    r.style.opacity = q >= 1 ? 0 : 1;
+  });
+  const stOn = E.out(prog(t, a2 + 0.6, 0.4));
+  steam.style.opacity = stOn * 0.9;
+  steam.querySelectorAll('path').forEach((p, i) => p.setAttribute('transform', `translate(${Math.sin(t * 4 + i * 2) * 4} ${-((t * 30 + i * 12) % 16)})`));
+  const sip = Math.max(E.inOut(prog(t, a2 + 1.05, 0.3)) * (1 - E.inOut(prog(t, a2 + 1.6, 0.3))), t > END + 1.0 ? E.inOut(prog(t, END + 1.0, 0.35)) : 0);
+
+  // ---- step 3: the scarf wraps on, the tail drops
+  const [a3] = IT[2];
+  const sw = E.back(prog(t, a3 + 0.3, 0.45));
+  scarf.style.opacity = t >= a3 + 0.3 ? 1 : 0;
+  scarf.setAttribute('transform', `translate(210 0) scale(${Math.max(0.001, sw)} 1) translate(-210 0)`);
+  const td = E.elastic(prog(t, a3 + 0.65, 0.6));
+  tail.setAttribute('transform', `translate(248 190) scale(1 ${Math.max(0.001, td)}) translate(-248 -190)`);
+
+  // ---- step 4: three hoodies drop into a pile, then the pile gets gulped
+  const [a4] = IT[3];
+  const gulpT = a4 + 1.35;
+  HC.forEach((_, i) => {
+    const q = prog(t, a4 + 0.1 + i * 0.2, 0.3), p = PILE[i];
+    const fly = E.in(prog(t, a4 + 0.85 + (2 - i) * 0.06, 0.45));
+    // tossed in from the left on a low arc (stays clear of the step text), then thrown into Big Load
+    const x = lerp(lerp(p.x - 640, p.x, E.out(q)), mouth.x - 200, fly), y = lerp(p.y - Math.sin(q * Math.PI) * 160, mouth.y - 210, fly) - Math.sin(fly * Math.PI) * 260;
+    put('#hw' + i, { x, y, r: p.r - (1 - q) * 120 + fly * 260, s: 0.7 * lerp(1, 0.25, fly) * (q >= 1 && fly === 0 ? land(prog(t, a4 + 0.4 + i * 0.2, 0.25)).sy : 1), o: t >= a4 + 0.1 + i * 0.2 && fly < 1 ? 1 : 0 });
+  });
+
+  // ---- Big Load
+  let y = 0, sx = 1, sy = 1;
+  const bob = Math.sin(t * 3.2) * 0.015;
+  const gq = prog(t, gulpT, 0.25), gp = gq > 0 && gq < 1 ? Math.sin(gq * Math.PI) : 0;
+  sx *= 1 + 0.12 * gp; sy *= 1 - 0.12 * gp;
+  const proud = prog(t, a3 + 1.2, 0.45);
+  if (proud > 0 && proud < 1) { const h = hop(proud, 70); y = h.y; sx *= h.sx; sy *= h.sy; }
+  if (t >= END + 0.2) { const h = hop(prog(t, END + 0.2, 0.6), 160); y = h.y; sx *= h.sx; sy *= h.sy; }
+  put('#bl', { x: Math.sin(t * 70) * 7 * shiver, y, sx: BS * sx * (1 - bob), sy: BS * sy * (1 + bob) });
+  blPose(big, { sip, smile: t < a1 + 1.1 || t > a2 + 1.0 ? 1 : 0, glint: t < 1.5 ? prog(t, 0.8, 0.35) : 0, wave: shiver ? Math.sin(t * 60) * 8 * shiver : 0 });
+}
+seek(0);
+</script>
+</body></html>

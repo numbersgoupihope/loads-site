@@ -1,0 +1,117 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Everyone has the chair</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:270px;font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+.blob{left:0;top:0;width:280px;height:220px;margin:-80px 0 0 -140px;transform-origin:140px 80px}
+.fold{left:0;top:0;width:300px;height:58px;margin:-29px 0 0 -150px;box-sizing:border-box;border:7px solid #14251f;border-radius:16px}
+.fold::after{content:'';position:absolute;left:0;right:0;bottom:10px;height:6px;background:rgba(0,0,0,.08)}
+.pill{z-index:8;left:84px;top:1470px;background:#183a2e;color:#f3ede2;border-radius:999px;padding:18px 40px 24px;font-size:54px;font-weight:800;font-stretch:82%;transform-origin:0 50%;white-space:nowrap}
+.pill .serif{color:#f2a5c0;font-size:1.12em}
+.spark{left:0;top:0;width:60px;height:60px;margin:-30px 0 0 -30px}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">Everyone has<br><span class="serif">the chair.</span></div>
+
+<!-- the chair -->
+<svg class="abs" id="chair" viewBox="0 0 1080 1920" width="1080" height="1920" style="left:0;top:0">
+  <g stroke="#14251f" stroke-width="9" stroke-linejoin="round">
+    <path d="M268 1180 L250 1450 L280 1450 L300 1180 Z" fill="#b7835a"/>
+    <path d="M592 1180 L612 1450 L582 1450 L560 1180 Z" fill="#b7835a"/>
+    <path d="M300 1210 L292 1420 L318 1420 L326 1210 Z" fill="#8f6444"/>
+    <path d="M540 1210 L548 1420 L522 1420 L516 1210 Z" fill="#8f6444"/>
+    <path d="M262 800 L292 800 L300 1170 L270 1170 Z" fill="#b7835a"/>
+    <path d="M598 800 L568 800 L560 1170 L590 1170 Z" fill="#b7835a"/>
+    <path d="M250 790 C330 768 530 768 610 790 L604 846 C524 828 336 828 256 846 Z" fill="#c9966a"/>
+    <path d="M300 900 L560 900 L558 930 L302 930 Z" fill="#c9966a"/>
+    <path d="M300 990 L560 990 L558 1020 L302 1020 Z" fill="#c9966a"/>
+    <path d="M232 1160 L628 1160 L612 1214 L248 1214 Z" fill="#c9966a"/>
+  </g>
+  <ellipse cx="430" cy="1458" rx="230" ry="16" fill="#000" opacity=".12"/>
+</svg>
+<div id="items"></div>
+<div id="sparks"></div>
+<div class="abs pill" id="pB">Loads came. Chair's free.</div>
+<div class="abs pill" id="pC">It always comes back. <span class="serif">So do we.</span></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 9.0;
+// the pile, bottom to top: centre on the chair, rotation, colour, garment detail
+const PILE = [
+  { x: 430, y: 820, r: -5, c: '#2c5f55', k: 'sleeve' },   // draped over the backrest
+  { x: 400, y: 1140, r: 4, c: '#f2a5c0', k: 'leg' },
+  { x: 480, y: 1100, r: -8, c: '#faf6ef', k: 'sleeve' },
+  { x: 370, y: 880, r: 10, c: '#b9d6bb', k: '' },
+  { x: 360, y: 1060, r: -3, c: '#c4235f', k: 'sleeve' },
+  { x: 475, y: 1020, r: 7, c: '#f2e2d5', k: 'leg' },
+  { x: 415, y: 965, r: -10, c: '#183a2e', k: '' },
+  { x: 440, y: 905, r: 4, c: '#f2a5c0', k: 'hood' },
+];
+const N = PILE.length;
+const blobSVG = (c, k) => `<svg viewBox="0 0 280 220" width="280" height="220" style="overflow:visible">
+  ${k === 'sleeve' ? `<path d="M196 112 L232 196 C235 204 230 210 222 211 L208 212 C200 212 196 207 195 200 L172 124 Z" fill="${c}" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>` : ''}
+  ${k === 'leg' ? `<path d="M60 116 L44 206 C43 213 48 218 55 218 L84 218 C91 218 95 214 95 207 L104 126 Z" fill="${c}" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>` : ''}
+  ${k === 'hood' ? `<path d="M96 52 C92 14 168 8 176 46 Z" fill="${c}" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>` : ''}
+  <path d="M20 90 C10 60 40 30 80 40 C110 12 170 16 190 40 C230 30 270 55 258 90 C270 120 232 146 190 132 C160 156 100 152 80 132 C40 146 8 124 20 90 Z" fill="${c}" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>
+  <path d="M70 80 C100 70 120 92 150 82 M120 110 C150 100 170 118 205 104 M180 62 C196 70 214 66 226 74" fill="none" stroke="#14251f" stroke-width="5" stroke-linecap="round" opacity=".3"/>
+</svg>`;
+$('#items').innerHTML = PILE.map((p, i) => `<div class="abs blob" id="b${i}">${blobSVG(p.c, p.k)}</div><div class="abs fold" id="f${i}" style="background:${p.c}"></div>`).join('');
+$('#sparks').innerHTML = Array.from({ length: 6 }, (_, i) => `<svg class="abs spark" id="sp${i}" viewBox="0 0 60 60"><path d="M30 2 C32 22 38 28 58 30 C38 32 32 38 30 58 C28 38 22 32 2 30 C22 28 28 22 30 2 Z" fill="${i % 2 ? '#c4235f' : '#f2a5c0'}" stroke="#14251f" stroke-width="3"/></svg>`).join('');
+// phase A: items fly off top-first and fold onto a stack on the right
+const OFF0 = 0.45, OFFG = 0.48, FLY = 0.42;
+const STACK_X = 800, STACK_BASE = 1450, IT = 56;
+// phase C: the pile comes back, bottom-first, tossed in from the left
+const BACK0 = 6.25, BACKG = 0.3, TOSS = 0.36;
+const STACK_OUT = 5.45;
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  const out = E.in(prog(t, STACK_OUT, 0.55));   // the folded stack slides off to the right (delivered, put away)
+  PILE.forEach((p, i) => {
+    const order = N - 1 - i;                   // top of the pile leaves first
+    const s = OFF0 + order * OFFG;
+    const q = prog(t, s, FLY);
+    const back = prog(t, BACK0 + i * BACKG, TOSS);
+    const b = $('#b' + i), f = $('#f' + i);
+    if (t >= BACK0 + i * BACKG) {
+      // tossed back onto the chair
+      const e = E.out(back), sq = land(prog(t, BACK0 + i * BACKG + TOSS, 0.25));
+      put(b, { x: lerp(-260, p.x, e), y: p.y - Math.sin(back * Math.PI) * 240, r: p.r - (1 - e) * 200, sx: sq.sx, sy: sq.sy });
+      f.style.opacity = 0;
+    } else if (q <= 0) {
+      put(b, { x: p.x, y: p.y, r: p.r + (t > s - 0.12 ? Math.sin((t - s) * 60) * 3 : 0) });
+      f.style.opacity = 0;
+    } else {
+      const sy = STACK_BASE - (order + 0.5) * IT;
+      const e = E.inOut(q);
+      const x = lerp(p.x, STACK_X, e), y = lerp(p.y, sy, e) - Math.sin(q * Math.PI) * 220;
+      const morph = clamp((q - 0.25) / 0.5);
+      const r = lerp(p.r, 0, e) + Math.sin(q * Math.PI) * 25;
+      const sq = q >= 1 ? land(prog(t, s + FLY, 0.22)) : { sx: 1, sy: 1 };
+      put(b, { x, y, r, s: lerp(1, 0.8, morph), o: q >= 1 ? 0 : 1 - morph });
+      put(f, { x: x + out * 700, y, r: q >= 1 ? 0 : r, sx: lerp(0.6, 1, morph) * sq.sx, sy: lerp(1.6, 1, morph) * sq.sy, o: morph });
+    }
+  });
+  // sparkle when the chair is clear
+  const clear = OFF0 + (N - 1) * OFFG + FLY;
+  for (let i = 0; i < 6; i++) {
+    const q = prog(t, clear + 0.05 + i * 0.06, 0.6);
+    const a = i / 6 * Math.PI * 2;
+    put('#sp' + i, { x: 430 + Math.cos(a) * (120 + 140 * E.out(q)), y: 1000 + Math.sin(a) * (110 + 120 * E.out(q)), s: Math.sin(q * Math.PI) * 1.2 + 0.001, r: q * 180, o: q > 0 && q < 1 ? 1 : 0 });
+  }
+  const bIn = E.back(prog(t, clear + 0.15, 0.4)), bOut = E.in(prog(t, 5.85, 0.25));
+  put('#pB', { s: Math.max(0.001, bIn) * (1 - 0.1 * bOut), o: (t > clear + 0.15 ? 1 : 0) * (1 - bOut) });
+  const cIn = E.back(prog(t, 6.1, 0.4)), cOut = E.in(prog(t, 8.55, 0.3));
+  put('#pC', { s: Math.max(0.001, cIn), o: (t > 6.1 ? 1 : 0) * (1 - cOut), y: cOut * 30 });
+}
+seek(0);
+</script>
+</body></html>
