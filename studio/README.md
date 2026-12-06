@@ -37,7 +37,7 @@ Posting slots (America/Los_Angeles): Mon 8:23pm, Tue 7:07pm, Wed 6:27pm, Thu 10:
 
 - **Big Load** (`bigLoadSVG`, poses with `blPose`): a stuffed laundry bag in black shades with an iced matcha. Spoiled LA kid who has never done a chore. Catchphrase: "I don't do chores. I do Loads." Running pun: "He just has Loads" (he's rich, and he uses Loads). A pink striped sock always pokes out of his top.
 - **Lefty** (`sockSVG`, face with `sockFace`): a pink striped sock who came out of the dryer without his other half, Righty.
-- **The Lost Sock Diaries**: ep. 1 "Gone" (posts Sat 11/28) ends with Big Load walking past with a pink striped sock on his head ("Wait... is that Righty?"). Plan: ep. 2 Lefty searches LA (Venice Beach, a Hollywood-style hillside sign that does NOT say Hollywood, Downtown), ep. 3 the reunion: Righty was safe in Big Load's bag the whole time, delivered back folded as a pair. Keep each episode 12 to 15 s with a cliffhanger. Ep. 2 "The Search" (posts Sat 12/5) ends with Big Load strolling past Lefty while the sock in his bag waves ("Did that sock just wave?"); ep. 3, the reunion, is next.
+- **The Lost Sock Diaries**: ep. 1 "Gone" (posts Sat 11/28) ends with Big Load walking past with a pink striped sock on his head ("Wait... is that Righty?"). Plan: ep. 2 Lefty searches LA (Venice Beach, a Hollywood-style hillside sign that does NOT say Hollywood, Downtown), ep. 3 the reunion: Righty was safe in Big Load's bag the whole time, delivered back folded as a pair. Keep each episode 12 to 15 s with a cliffhanger. Ep. 2 "The Search" (posts Sat 12/5) ends with Big Load strolling past Lefty while the sock in his bag waves ("Did that sock just wave?"). Ep. 3 "The Reunion" (posts Sat 12/12, `sock3.html`) closes the series: Righty pops out of Big Load's bag, the pair reunite and land on a folded stack. Righty is drawn with `sockSVG(id, true)`; in scenes where he is out, hide Big Load's `.sock`.
 
 ## Captions
 
@@ -58,7 +58,7 @@ Business (from the backend, which emails "Loads weekly stats (data)" to mick.mat
 
 Rules:
 - Each week: about 4 videos in formats that are working + about 3 experiments (new format, new hook style, new character bit).
-- **Folding loops are a weekly fixture** (decided 11/30): the towels loop went to 12k views overnight with no boost. Plan 2 to 3 "POV: someone else folds it." loops a week, one of them in the Sunday 10:19pm slot. Keep the hook, 8 s length, cream palette and seamless loop; change only the item folded (towels, hoodies, fitted sheet, socks so far; next ideas: T-shirts, jeans, a duvet cover, a baby onesie). They count toward the "working" four. Drop back if their watch % and reach fall below the account median for two weeks.
+- **Folding loops are a weekly fixture** (decided 11/30): the towels loop went to 12k views overnight with no boost. Plan 2 to 3 "POV: someone else folds it." loops a week, one of them in the Sunday 10:19pm slot. Keep the hook, 8 s length, cream palette and seamless loop; change only the item folded (towels, hoodies, fitted sheet, socks, T-shirts, jeans, baby onesies so far; next ideas: a duvet cover, a sweater, pillowcases, gym leggings). They count toward the "working" four. Drop back if their watch % and reach fall below the account median for two weeks.
 - A format that sits below the account's median on both watch % and sends for two weeks gets dropped. A format in the top quarter gets a follow-up or a series.
 - The first three weeks are directional only: a new account's reach is small and noisy. Look for big gaps, not small ones.
 - Change one thing at a time when testing (hook, length, palette, character), and note it in `content-log.csv`.
@@ -84,3 +84,10 @@ Rules:
 | fitted-sheet | satisfying loop | towels variant: a fitted sheet with elastic corners folds in three onto the stack, 8 s (`sheets.html`) |
 | socks | satisfying loop | towels variant: two socks slide in, pair up, fold at the ankle, stack, 8 s (`socks.html`) |
 | 10-seconds | explainer | how it works with a live 10 s countdown, cream, 10 s (spa-day cut down; `tenseconds.html`) |
+| la-winter | seasonal list | LA winter survival guide: 61° panic, hot matcha, scarf indoors, hoodie pile; cream, 11 s (`winter.html`) |
+| tshirts | satisfying loop | T-shirt fold loop + test: "Send this to your roommate." pill near the end, gone before the wrap, 8 s (`tees.html`) |
+| the-chair | satisfying transformation (new) | "Everyone has the chair": pile flies off and folds onto a stack, then tosses back on; seamless, cream, 9 s (`chair.html`) |
+| guest-room | text convo (new) | Mom lands Friday, guest room not ready; first post of the chat format, green, 10.5 s (`guests.html`) |
+| lost-sock-ep3 | story series | finale "The Reunion", 14 s (`sock3.html`) |
+| jeans | satisfying loop | plain fold loop (Sunday slot), leg over leg then the knee, 8 s (`jeans.html`) |
+| onesies | satisfying loop | fold loop + test: Big Load sipping in the corner, 8 s (`onesie.html`) |
