@@ -90,6 +90,9 @@ function saveForm_(p) {
   lock.tryLock(10000);
   try {
     if (p.company) return json_({ ok: true });            // spam trap field
+    // Empty or half-empty posts come from bots and scanners hitting the endpoint directly, not from the site.
+    // The site always sends these, so drop anything missing them (no row, no email).
+    if (!realPost_(p)) return json_({ ok: true });
     // Bots fill the whole form in a blink; people take a while. Drop bookings sent in under 4 seconds.
     const formMs = p.form_ms === undefined || p.form_ms === '' ? null : Number(p.form_ms);
     if (p.type !== 'waitlist' && formMs !== null && formMs < 4000) return json_({ ok: true });
@@ -117,6 +120,13 @@ function saveForm_(p) {
   } finally {
     lock.releaseLock();
   }
+}
+
+function realPost_(p) {
+  const phoneOk = function (v) { const d = String(v || '').replace(/\D/g, ''); return d.length === 10 || (d.length === 11 && d[0] === '1'); };
+  if (p.type === 'waitlist') return phoneOk(p.phone) && /^\d{5}$/.test(String(p.zip || '').trim());
+  return p.type === 'booking' && !!p.booking_id && !!String(p.name || '').trim() && phoneOk(p.phone) &&
+    p.form_ms !== undefined && p.form_ms !== '';
 }
 
 function notify_(p) {
