@@ -1,0 +1,136 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>POV: someone else folds it (ugly sweaters)</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:270px;font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+/* folded sweater: a knit zigzag band across the middle, ribbed edge at the bottom */
+.knit{box-sizing:border-box;border:8px solid #14251f;border-radius:20px;overflow:hidden}
+.knit::before{content:'';position:absolute;left:0;right:0;top:calc(50% - 15px);height:22px;
+  background:linear-gradient(135deg,var(--a) 25%,transparent 25%) -11px 0/22px 22px,linear-gradient(225deg,var(--a) 25%,transparent 25%) -11px 0/22px 22px}
+.knit::after{content:'';position:absolute;left:0;right:0;bottom:0;height:14px;background:repeating-linear-gradient(90deg,rgba(0,0,0,.14) 0 4px,transparent 4px 12px)}
+.stack .it{position:absolute;left:0;width:440px;height:84px}
+.box{position:absolute}
+.you{left:84px;top:1210px;width:210px;font-size:34px;font-weight:700;line-height:1.1;color:#4d6b5f}
+.you b{display:block;font-size:150px;font-weight:800;font-stretch:80%;color:#c4235f;line-height:.9;margin-top:6px}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">POV: someone<br>else <span class="serif">folds it.</span></div>
+<div class="abs you">Folded<br>by you:<b>0</b></div>
+<div class="abs stack" id="stack" style="left:320px;top:0;width:440px;height:1920px"></div>
+<div class="abs" id="sw" style="left:0;top:0;width:400px;height:420px;transform-origin:0 0"></div>
+<div class="box knit" id="fold"></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 8.0, CYC = 1.0;
+// holiday sweaters in the brand colours: [body, knit accent, second accent]
+const SW = [['#c4235f', '#faf6ef', '#b9d6bb'], ['#2c5f55', '#faf6ef', '#f2a5c0'], ['#faf6ef', '#c4235f', '#2c5f55'], ['#b9d6bb', '#c4235f', '#183a2e']];
+const STACK_TOP = 1200, ITEM = 76, S = 1.8;
+const HX = 540 - 200 * S, HY = 920 - 250 * S;          // sweater svg origin on the page (body centre at 540, 920)
+$('#stack').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="it knit" id="k${i}"></div>`).join('');
+const dark = k => (k < 0 ? 'brightness(.82)' : 'none');
+const zig = (x0, x1, y, h, step) => { let d = `M${x0} ${y}`; for (let x = x0, up = 1; x < x1; x += step, up ^= 1) d += ` L${Math.min(x + step, x1)} ${y - (up ? h : 0)}`; return d; };
+const flake = (x, y, r) => [0, 60, 120].map(a => { const c = Math.cos(a * Math.PI / 180) * r, s = Math.sin(a * Math.PI / 180) * r; return `M${x - c} ${y - s} L${x + c} ${y + s}`; }).join(' ');
+// a crew-neck knit sweater. parts: sleeveL, sleeveR, bodyTop, bodyBot (so it can fold, like the hoodie)
+function sweaterSVG(id, [col, a, b]) {
+  const o = C.ink;
+  const SL = 'M112 112 L50 250 L106 262 L130 184 Z', SR = 'M288 112 L350 250 L294 262 L270 184 Z';
+  const TOP = 'M112 112 L160 98 C172 124 228 124 240 98 L288 112 L284 254 L116 254 Z';
+  const BOT = 'M116 250 L284 250 L286 362 L114 362 Z';
+  return `
+<svg id="${id}" viewBox="0 0 400 420" width="400" height="420" style="overflow:visible">
+  <defs>
+    <clipPath id="cl-${id}"><path d="${SL}"/></clipPath><clipPath id="cr-${id}"><path d="${SR}"/></clipPath>
+    <clipPath id="ct-${id}"><path d="${TOP}"/></clipPath><clipPath id="cb-${id}"><path d="${BOT}"/></clipPath>
+  </defs>
+  <g class="sleeveL"><path d="${SL}" fill="${col}"/>
+    <g clip-path="url(#cl-${id})"><path d="M60 190 L130 214 L124 232 L54 208 Z" fill="${a}"/><path d="M58 199 L127 223" stroke="${b}" stroke-width="6" stroke-dasharray="8 8"/></g>
+    <path d="${SL}" fill="none" stroke="${o}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M46 248 L108 262 L104 290 L42 276 Z" fill="${a}" stroke="${o}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M56 254 L52 280 M68 257 L64 283 M80 260 L76 286 M92 262 L88 288" stroke="${o}" stroke-width="3" opacity=".3"/></g>
+  <g class="sleeveR"><path d="${SR}" fill="${col}"/>
+    <g clip-path="url(#cr-${id})"><path d="M340 190 L270 214 L276 232 L346 208 Z" fill="${a}"/><path d="M342 199 L273 223" stroke="${b}" stroke-width="6" stroke-dasharray="8 8"/></g>
+    <path d="${SR}" fill="none" stroke="${o}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M354 248 L292 262 L296 290 L358 276 Z" fill="${a}" stroke="${o}" stroke-width="7" stroke-linejoin="round"/>
+    <path d="M344 254 L348 280 M332 257 L336 283 M320 260 L324 286 M308 262 L312 288" stroke="${o}" stroke-width="3" opacity=".3"/></g>
+  <g class="bodyBot"><path d="${BOT}" fill="${col}"/>
+    <g clip-path="url(#cb-${id})">
+      <path d="M110 290 L290 290 L290 318 L110 318 Z" fill="${a}"/>
+      <path d="${zig(110, 290, 312, 16, 15)}" fill="none" stroke="${b}" stroke-width="7" stroke-linejoin="round"/>
+      <path d="${flake(150, 340, 9)} ${flake(200, 340, 9)} ${flake(250, 340, 9)}" stroke="${a}" stroke-width="4" stroke-linecap="round"/>
+    </g>
+    <path d="${BOT}" fill="none" stroke="${o}" stroke-width="8" stroke-linejoin="round"/>
+    <rect x="112" y="356" width="176" height="30" rx="8" fill="${a}" stroke="${o}" stroke-width="7"/>
+    <path d="M128 360 L128 382 M144 360 L144 382 M160 360 L160 382 M176 360 L176 382 M192 360 L192 382 M208 360 L208 382 M224 360 L224 382 M240 360 L240 382 M256 360 L256 382 M272 360 L272 382" stroke="${o}" stroke-width="3" opacity=".3"/></g>
+  <g class="bodyTop"><path d="${TOP}" fill="${col}"/>
+    <g clip-path="url(#ct-${id})">
+      <path d="M100 160 L300 160 L300 196 L100 196 Z" fill="${a}"/>
+      <path d="${zig(100, 300, 190, 18, 16)}" fill="none" stroke="${b}" stroke-width="7" stroke-linejoin="round"/>
+      <path d="${flake(150, 226, 11)} ${flake(250, 226, 11)}" stroke="${a}" stroke-width="5" stroke-linecap="round"/>
+      <rect x="195" y="238" width="10" height="12" fill="${o}"/>
+      <path d="M200 204 L214 222 L207 222 L222 241 L178 241 L193 222 L186 222 Z" fill="${b}" stroke="${o}" stroke-width="4" stroke-linejoin="round"/>
+      <circle cx="200" cy="202" r="5" fill="${a}" stroke="${o}" stroke-width="3"/>
+    </g>
+    <path d="${TOP}" fill="none" stroke="${o}" stroke-width="8" stroke-linejoin="round"/>
+    <path d="M160 98 C172 132 228 132 240 98" fill="none" stroke="${o}" stroke-width="18" stroke-linecap="round"/>
+    <path d="M160 98 C172 132 228 132 240 98" fill="none" stroke="${a}" stroke-width="8" stroke-linecap="round"/></g>
+</svg>`;
+}
+function knit(el, [col, a]) { el.style.background = col; el.style.setProperty('--a', a); }
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  const c = Math.floor(t / CYC), u = t - c * CYC;
+  const sw = SW[c % 4];
+  // stack: shifts down one item at the end of each cycle (camera moving up)
+  const shift = E.inOut(prog(u, 0.82, 0.18)) * ITEM;
+  for (let i = 0; i < 12; i++) {
+    const k = $('#k' + i);
+    knit(k, SW[((c - 1 - i) % 4 + 4) % 4]);
+    k.style.transform = `translate(0px, ${STACK_TOP + i * ITEM + shift}px)`;
+  }
+  const hw = $('#sw'), fold = $('#fold');
+  if (u < 0.66) {
+    fold.style.opacity = 0;
+    hw.style.opacity = 1;
+    hw.innerHTML = sweaterSVG('sd', sw);
+    const svg = $('#sd');
+    // tossed in from the left (keeps the headline clear on frame one)
+    const e = E.out(prog(u, 0, 0.12));
+    hw.style.transform = `translate(${HX + lerp(-1000, 0, e)}px, ${HY}px) rotate(${lerp(-25, 0, e)}deg) scale(${S})`;
+    // 1 + 2: sleeves fold across the body (and tuck shorter so the cuffs end above the fold line)
+    const f1 = E.inOut(prog(u, 0.12, 0.14)), k1 = Math.cos(f1 * Math.PI);
+    const f2 = E.inOut(prog(u, 0.26, 0.14)), k2 = Math.cos(f2 * Math.PI);
+    const sl = svg.querySelector('.sleeveL'), sr = svg.querySelector('.sleeveR');
+    sl.setAttribute('transform', `translate(116 112) scale(${k1} ${lerp(1, 0.74, f1)}) translate(-116 -112)`); sl.style.filter = dark(k1);
+    sr.setAttribute('transform', `translate(284 112) scale(${k2} ${lerp(1, 0.74, f2)}) translate(-284 -112)`); sr.style.filter = dark(k2);
+    // 3: bottom half folds up over everything
+    const f3 = E.inOut(prog(u, 0.46, 0.18)), k3 = Math.cos(f3 * Math.PI);
+    const bb = svg.querySelector('.bodyBot');
+    bb.setAttribute('transform', `translate(0 250) scale(1 ${k3}) translate(0 -250)`); bb.style.filter = dark(k3);
+    const order = ['.bodyTop'].concat(k3 < 0 ? ['.sleeveL', '.sleeveR', '.bodyBot'] : ['.bodyBot', '.sleeveL', '.sleeveR']);
+    order.forEach(s => svg.appendChild(svg.querySelector(s)));
+  } else {
+    hw.style.opacity = 0;
+    // folded sweater drops onto the stack and settles into a folded stack item
+    const d = E.in(prog(u, 0.66, 0.18));
+    const x0 = HX + 116 * S, y0 = HY + 112 * S, w0 = 168 * S, h0 = 138 * S;
+    const sq = land(prog(u, 0.84, 0.12));
+    const landed = u >= 0.84;
+    const w = landed ? 440 : lerp(w0, 440, d), h = (landed ? ITEM + 8 : lerp(h0, ITEM + 8, d)) * sq.sy;
+    const x = landed ? 320 : lerp(x0, 320, d);
+    const y = landed ? STACK_TOP - ITEM + E.inOut(prog(u, 0.82, 0.18)) * ITEM + (ITEM + 8) * (1 - sq.sy) : lerp(y0, STACK_TOP - ITEM, d);
+    knit(fold, sw);
+    Object.assign(fold.style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', opacity: 1, filter: `brightness(${landed ? 1 : lerp(0.82, 1, d)})` });
+  }
+}
+seek(0);
+</script>
+</body></html>

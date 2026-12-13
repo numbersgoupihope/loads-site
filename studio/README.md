@@ -91,3 +91,9 @@ Rules:
 | lost-sock-ep3 | story series | finale "The Reunion", 14 s (`sock3.html`) |
 | jeans | satisfying loop | plain fold loop (Sunday slot), leg over leg then the knee, 8 s (`jeans.html`) |
 | onesies | satisfying loop | fold loop + test: Big Load sipping in the corner, 8 s (`onesie.html`) |
+| pillowcases | satisfying loop | fold loop + test: first-order offer line "LA: your first pickup and delivery are on us." 5.55-7.85 s, gone before the wrap, 8 s (`pillow.html`) |
+| the-suitcase | satisfying transformation | follow-up to the-chair, one change (the object): the suitcase still not unpacked, same timing and pills, seamless, cream, 9 s (`suitcase.html`) |
+| ugly-sweater | satisfying loop | plain fold loop for Ugly Sweater Day (Fri 12/18): knit holiday sweaters, jingle in the audio, 8 s (`sweater.html`) |
+| duvet-cover | satisfying loop | plain fold loop (Sunday slot): striped duvet cover with a button placket folds in three, 8 s (`duvet.html`) |
+| never-holiday | list + stamp | never cut to 8 s and 3 items (the test: length), "holiday edition", green (`neverhol.html`) |
+| santa-texts | text convo | second chat post: Big Load texts Santa, same timing as guest-room, end card "Send this to the naughty list.", green, 10.5 s (`santa.html`) |

@@ -1,0 +1,87 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>POV: someone else folds it (pillowcases, offer line)</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:270px;font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+.flap{position:absolute;box-sizing:border-box;border:8px solid #14251f}
+.stack .it{position:absolute;left:0;width:480px;height:84px;border-radius:20px;border:8px solid #14251f;box-sizing:border-box}
+.stack .it::after{content:'';position:absolute;left:0;right:0;bottom:14px;height:8px;background:rgba(0,0,0,.08)}
+.you{left:84px;top:1210px;width:200px;font-size:34px;font-weight:700;line-height:1.1;color:#4d6b5f}
+.you b{display:block;font-size:150px;font-weight:800;font-stretch:80%;color:#c4235f;line-height:.9;margin-top:6px}
+/* the one change being tested on this loop: the first-order offer, near the end, gone before the wrap */
+.offer{z-index:8;left:84px;top:1414px;width:876px;box-sizing:border-box;background:#183a2e;color:#f3ede2;border:8px solid #14251f;border-radius:44px;padding:10px 40px 14px;font-size:50px;font-weight:800;font-stretch:82%;letter-spacing:-.01em;line-height:1.02;display:flex;align-items:center;gap:28px;transform-origin:50% 50%}
+.offer .serif{color:#f2a5c0;font-size:1.14em}
+.offer svg{flex:none}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">POV: someone<br>else <span class="serif">folds it.</span></div>
+<div class="abs you">Folded<br>by you:<b>0</b></div>
+<div class="abs stack" id="stack" style="left:300px;top:0;width:480px;height:1920px"></div>
+<div class="abs" id="pc" style="left:0;top:0;width:1080px;height:1920px"></div>
+<div class="abs offer" id="offer"><svg viewBox="0 0 90 70" width="86" height="66"><path d="M6 40 L16 22 L56 22 L70 34 L84 36 L84 52 L6 52 Z" fill="#f2a5c0" stroke="#14251f" stroke-width="5" stroke-linejoin="round"/><path d="M58 24 L66 34 L58 34 Z" fill="#f3ede2" stroke="#14251f" stroke-width="4" stroke-linejoin="round"/><circle cx="24" cy="54" r="9" fill="#f3ede2" stroke="#14251f" stroke-width="5"/><circle cx="66" cy="54" r="9" fill="#f3ede2" stroke="#14251f" stroke-width="5"/></svg><div>LA: your first pickup<br>and delivery are <span class="serif">on us.</span></div></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 8.0, CYC = 1.0;
+// pillowcases: [fabric, the darker underside, the hem band at the open end]
+const PC = [['#faf6ef', '#e6dfd2', '#f2a5c0'], ['#b9d6bb', '#9fc2a2', '#2c5f55'], ['#f2a5c0', '#e48aab', '#faf6ef'], ['#f2e2d5', '#e3cbb8', '#b9d6bb']];
+const STACK_TOP = 1200, ITEM = 76;
+$('#stack').innerHTML = Array.from({ length: 12 }, (_, i) => `<div class="it" id="k${i}"></div>`).join('');
+// pieces: top half + bottom flap (fold 1, lengthwise), then left half + right flap with the hem (fold 2)
+$('#pc').innerHTML = ['tA', 'fA', 'tB', 'fB'].map(k => `<div class="flap" id="${k}"></div>`).join('');
+// the hem: a band at the open (right) end with a stitched line, as a background layer
+const hem = (h, pct = 22) => `linear-gradient(90deg, transparent calc(${100 - pct}% - 10px), rgba(20,37,31,.55) calc(${100 - pct}% - 10px) calc(${100 - pct}% - 4px), ${h} calc(${100 - pct}% - 4px)), ` +
+  `repeating-linear-gradient(0deg, transparent 0 14px, rgba(20,37,31,.28) 14px 22px) calc(${100 - pct / 2}%) 0/6px 100% no-repeat`;
+function box(id, x, y, w, h, bg, tf = '', origin = '50% 50%', rad = '22px') {
+  Object.assign($(id).style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', background: bg, transform: tf, transformOrigin: origin, borderRadius: rad, opacity: 1 });
+}
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  const c = Math.floor(t / CYC), u = t - c * CYC;
+  const [col, back, hm] = PC[c % 4];
+  const shift = E.inOut(prog(u, 0.82, 0.18)) * ITEM;
+  for (let i = 0; i < 12; i++) {
+    const k = $('#k' + i), p = PC[((c - 1 - i) % 4 + 4) % 4];
+    k.style.background = `${hem(p[2], 14)}, ${p[0]}`;
+    k.style.transform = `translate(0px, ${STACK_TOP + i * ITEM + shift}px)`;
+  }
+  ['#tA', '#fA', '#tB', '#fB'].forEach(id => $(id).style.opacity = 0);
+  const W = 640, H = 420, cx = 540, cy = 860;
+  // tossed in from the left (keeps the headline clear on frame one)
+  const enter = E.out(prog(u, 0.0, 0.14)), dx = lerp(-1100, 0, enter), rot = lerp(-14, 0, enter);
+  if (u < 0.40) {
+    // fold 1: bottom half flips up over the top half (lengthwise)
+    const f = E.inOut(prog(u, 0.14, 0.24)), k = Math.cos(f * Math.PI);
+    box('#tA', cx - W / 2 + dx, cy - H / 2, W, H / 2, `${hem(hm)}, ${col}`, `rotate(${rot}deg)`, '50% 100%', '22px 22px 0 0');
+    box('#fA', cx - W / 2 + dx, cy, W, H / 2, `${hem(hm)}, ${k >= 0 ? col : back}`, `rotate(${rot}deg) scaleY(${k})`, '50% 0%', k >= 0 ? '0 0 22px 22px' : '22px 22px 0 0');
+  } else if (u < 0.64) {
+    // fold 2: the right half (with the hem) flips over the left
+    const f = E.inOut(prog(u, 0.40, 0.22)), k = Math.cos(f * Math.PI);
+    box('#tB', cx - W / 2, cy - H / 2, W / 2, H / 2, back, '', '50% 50%', '22px 0 0 22px');
+    box('#fB', cx, cy - H / 2, W / 2, H / 2, `${hem(hm, 44)}, ${k >= 0 ? back : col}`, `scaleX(${k})`, '0% 50%', k >= 0 ? '0 22px 22px 0' : '22px 0 0 22px');
+  } else if (u < 0.86) {
+    // drop onto the stack, settling into a folded pillowcase
+    const d = E.in(prog(u, 0.64, 0.18));
+    const w = lerp(W / 2, 480, d), h = lerp(H / 2, ITEM + 8, d);
+    const x = lerp(cx - W / 2, 300, d), y = lerp(cy - H / 2, STACK_TOP - ITEM, d);
+    const sq = land(prog(u, 0.82, 0.12));
+    box('#tB', x, y, w, h * sq.sy, `${hem(hm, lerp(44, 14, d))}, ${col}`, '', '50% 100%', '20px');
+  } else {
+    // landed: now the top of the stack while the stack shifts
+    const sq = land(prog(u, 0.82, 0.12));
+    box('#tB', 300, STACK_TOP - ITEM + shift, 480, (ITEM + 8) * sq.sy, `${hem(hm, 14)}, ${col}`, '', '50% 50%', '20px');
+  }
+  // offer line: pops in for the last stretch of the loop, gone again before it wraps
+  const sIn = E.back(prog(t, 5.55, 0.4)), sOut = E.in(prog(t, 7.55, 0.3));
+  put('#offer', { s: Math.max(0.001, lerp(0.6, 1, sIn)), o: clamp(prog(t, 5.55, 0.12)) * (1 - sOut), y: sOut * 30 });
+}
+seek(0);
+</script>
+</body></html>
