@@ -1,0 +1,176 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Find the other sock (Christmas morning puzzle)</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:262px;font-size:136px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+.timer{z-index:6;left:84px;top:1418px;width:876px;height:140px;display:flex;align-items:center;gap:30px}
+.timer .lab{font-size:46px;font-weight:800;font-stretch:82%;line-height:1.02;color:#183a2e}
+.timer .lab .serif{color:#c4235f;font-size:1.12em}
+.pill{z-index:8;left:84px;top:1430px;width:876px;box-sizing:border-box;background:#183a2e;color:#f3ede2;border:8px solid #14251f;border-radius:44px;padding:16px 40px 22px;font-size:54px;font-weight:800;font-stretch:82%;line-height:1.02;text-align:center;transform-origin:50% 50%}
+.pill .serif{color:#f2a5c0;font-size:1.12em}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">Find the<br>other <span class="serif">sock.</span></div>
+<svg class="abs" id="stage" viewBox="0 0 1080 1920" width="1080" height="1920" style="left:0;top:0">
+  <defs>
+    <clipPath id="panelclip"><rect x="60" y="560" width="960" height="830" rx="44"/></clipPath>
+    <mask id="spot"><rect x="0" y="0" width="1080" height="1920" fill="#fff"/><circle id="hole" cx="0" cy="0" r="0" fill="#000"/></mask>
+  </defs>
+  <rect x="60" y="560" width="960" height="830" rx="44" fill="#e9e0d1"/>
+  <g clip-path="url(#panelclip)"><g id="pile"></g>
+    <rect id="dim" x="60" y="560" width="960" height="830" fill="#14251f" opacity="0" mask="url(#spot)"/></g>
+  <rect x="60" y="560" width="960" height="830" rx="44" fill="none" stroke="#14251f" stroke-width="9"/>
+  <circle id="ring" cx="0" cy="0" r="120" fill="none" stroke="#c4235f" stroke-width="14" stroke-linecap="round" opacity="0"/>
+  <g id="lift"></g>
+  <g id="ref"></g>
+  <g id="heart" opacity="0"><path d="M0 18 C-26 -2 -30 -12 -30 -20 C-30 -32 -20 -38 -12 -38 C-6 -38 -2 -34 0 -30 C2 -34 6 -38 12 -38 C20 -38 30 -32 30 -20 C30 -12 26 -2 0 18 Z" fill="#c4235f" stroke="#14251f" stroke-width="6" stroke-linejoin="round"/></g>
+</svg>
+<div class="abs timer" id="timer">
+  <svg viewBox="0 0 140 140" width="140" height="140" style="flex:none">
+    <circle cx="70" cy="70" r="58" fill="#faf6ef" stroke="#14251f" stroke-width="9"/>
+    <circle id="arc" cx="70" cy="70" r="46" fill="none" stroke="#c4235f" stroke-width="16" transform="rotate(-90 70 70)" stroke-dasharray="289.03" stroke-dashoffset="0"/>
+    <text id="num" x="70" y="92" text-anchor="middle" font-family="Bricolage Grotesque" font-weight="800" font-size="66" font-stretch="80%" fill="#183a2e">5</text>
+  </svg>
+  <div class="lab" id="lab">It's in the Christmas<br>morning pile. <span class="serif">Go.</span></div>
+</div>
+<div class="abs pill" id="pill">Got it before 0? <span class="serif">Comment your time.</span></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 10.0;
+const o = C.ink;
+// seeded random so the pile is identical every frame and every render
+let seed = 7; const rnd = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+// ---- drawings (local coordinates, centred near 0,0) ----
+// sock: body colour, stripe colour (or null), cuff colour, cuff line colour, toe/heel accent
+function sock(body, stripe, cuff, line, acc) {
+  return `<g transform="translate(-160 -183)">
+    <path d="M62 24 L166 24 L166 206 C166 228 178 238 200 242 L222 246 C254 252 262 300 240 324 C230 336 212 342 194 342 L98 342 C72 342 56 322 56 296 Z" fill="${body}" stroke="${o}" stroke-width="9" stroke-linejoin="round"/>
+    ${stripe ? `<path d="M64 116 L164 116 M64 158 L164 158 M64 200 L164 200" stroke="${stripe}" stroke-width="16"/>` : ''}
+    <path d="M62 24 L166 24 L166 74 L62 74 Z" fill="${cuff}" stroke="${o}" stroke-width="9" stroke-linejoin="round"/>
+    <path d="M62 50 L166 50" stroke="${line}" stroke-width="10"/>
+    <path d="M200 244 C232 248 252 270 248 300 C246 316 236 332 214 338 C228 314 226 274 200 244 Z" fill="${acc}" opacity=".6"/>
+    <path d="M56 300 C60 326 76 340 98 342 C88 326 82 310 82 290 Z" fill="${acc}" opacity=".5"/>
+    <path d="M62 24 L166 24 L166 206 C166 228 178 238 200 242 L222 246 C254 252 262 300 240 324 C230 336 212 342 194 342 L98 342 C72 342 56 322 56 296 Z" fill="none" stroke="${o}" stroke-width="9" stroke-linejoin="round"/>
+  </g>`;
+}
+const TARGET = ['#f2a5c0', '#faf6ef', '#faf6ef', '#c4235f', '#c4235f'];   // blush, cream stripes, cream cuff with a pink line
+const DECOYS = [
+  ['#f2a5c0', null, '#faf6ef', '#c4235f', '#c4235f'],       // same sock, no stripes
+  ['#f2a5c0', '#2c5f55', '#faf6ef', '#2c5f55', '#c4235f'],  // green stripes
+  ['#faf6ef', '#f2a5c0', '#f2a5c0', '#c4235f', '#c4235f'],  // reversed colours
+  ['#c4235f', '#faf6ef', '#faf6ef', '#c4235f', '#14251f'],  // dark pink
+  ['#b9d6bb', '#faf6ef', '#faf6ef', '#c4235f', '#2c5f55'],  // mint
+  ['#f2a5c0', '#faf6ef', '#b9d6bb', '#2c5f55', '#c4235f'],  // right sock, wrong cuff
+  ['#2c5f55', '#f2a5c0', '#faf6ef', '#c4235f', '#14251f'],
+];
+const tee = c => `<path d="M-60 -90 L-140 -50 L-112 6 L-80 -8 L-80 100 L80 100 L80 -8 L112 6 L140 -50 L60 -90 C40 -60 -40 -60 -60 -90 Z" fill="${c}" stroke="${o}" stroke-width="9" stroke-linejoin="round"/>`;
+const sweater = (c, d) => `<path d="M-70 -96 L-150 -60 L-178 70 L-140 78 L-110 -6 L-90 -8 L-90 104 L90 104 L90 -8 L110 -6 L140 78 L178 70 L150 -60 L70 -96 C50 -66 -50 -66 -70 -96 Z" fill="${c}" stroke="${o}" stroke-width="9" stroke-linejoin="round"/>
+  <path d="M-90 84 L90 84 M-60 10 L60 10" stroke="${d}" stroke-width="12"/><circle cx="-36" cy="44" r="10" fill="${d}"/><circle cx="0" cy="44" r="10" fill="${d}"/><circle cx="36" cy="44" r="10" fill="${d}"/>`;
+const towel = (c, d) => `<rect x="-150" y="-70" width="300" height="140" rx="16" fill="${c}" stroke="${o}" stroke-width="9"/>
+  <path d="M-150 -38 L150 -38 M-150 38 L150 38" stroke="${d}" stroke-width="12"/>`;
+const paper = (c, d) => `<path d="M-120 -80 L60 -100 L130 -40 L110 70 L-20 100 L-130 40 Z" fill="${c}" stroke="${o}" stroke-width="8" stroke-linejoin="round"/>
+  <g fill="${d}">${[[-80, -50], [-20, -60], [40, -60], [-90, 10], [-30, 0], [30, -5], [85, -10], [-50, 60], [10, 55], [70, 45]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="10"/>`).join('')}</g>`;
+const paper2 = (c, d) => `<path d="M-110 -90 L100 -70 L120 60 L-30 110 L-120 30 Z" fill="${c}" stroke="${o}" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M-100 -50 L110 -30 M-110 0 L115 20 M-90 50 L60 75" stroke="${d}" stroke-width="12" stroke-linecap="round"/>`;
+const bow = c => `<path d="M0 0 C-30 -50 -90 -40 -70 0 C-90 40 -30 50 0 0 Z M0 0 C30 -50 90 -40 70 0 C90 40 30 50 0 0 Z" fill="${c}" stroke="${o}" stroke-width="8" stroke-linejoin="round"/>
+  <path d="M-8 6 L-30 70 M8 6 L34 66" stroke="${c}" stroke-width="16" stroke-linecap="round"/><circle r="16" fill="${c}" stroke="${o}" stroke-width="7"/>`;
+const beanie = (c, d) => `<path d="M-90 40 C-90 -50 90 -50 90 40 Z" fill="${c}" stroke="${o}" stroke-width="9" stroke-linejoin="round"/>
+  <rect x="-100" y="30" width="200" height="44" rx="12" fill="${d}" stroke="${o}" stroke-width="8"/><circle cx="0" cy="-58" r="24" fill="${d}" stroke="${o}" stroke-width="8"/>`;
+const P = ['#c4235f', '#f2a5c0', '#b9d6bb', '#2c5f55', '#faf6ef', '#f2e2d5', '#183a2e'];
+const pick = a => a[Math.floor(rnd() * a.length)];
+// ---- build the pile: a jittered grid of items, shuffled so they overlap at random ----
+const items = [];
+const COLS = 5, ROWS = 6, X0 = 60, Y0 = 560, PW = 960, PH = 830;
+for (let r = 0; r < ROWS; r++) for (let c = 0; c < COLS; c++) {
+  const x = X0 + (c + 0.5) * PW / COLS + (rnd() - .5) * 120, y = Y0 + (r + 0.5) * PH / ROWS + (rnd() - .5) * 90;
+  const k = rnd();
+  let svg, s = 0.62 + rnd() * 0.22;
+  if (k < .16) svg = tee(pick(P));
+  else if (k < .30) svg = sweater(pick(P), pick(P));
+  else if (k < .44) svg = towel(pick(P), pick(P));
+  else if (k < .58) svg = paper(pick(['#2c5f55', '#c4235f', '#b9d6bb']), pick(['#faf6ef', '#f2a5c0']));
+  else if (k < .68) svg = paper2(pick(['#f2a5c0', '#faf6ef', '#183a2e']), pick(['#c4235f', '#2c5f55']));
+  else if (k < .76) svg = bow(pick(['#c4235f', '#2c5f55', '#f2a5c0'])), s *= 1.1;
+  else if (k < .82) svg = beanie(pick(P), pick(P));
+  else svg = sock(...pick(DECOYS)), s = 0.36 + rnd() * 0.06;
+  items.push({ x, y, r: rnd() * 360, s, svg });
+}
+// a few extra decoy socks on top, so the eye has to compare
+for (let i = 0; i < 6; i++) items.push({ x: X0 + 80 + rnd() * (PW - 160), y: Y0 + 80 + rnd() * (PH - 160), r: rnd() * 360, s: 0.37, svg: sock(...DECOYS[i % DECOYS.length]) });
+// shuffle
+for (let i = items.length - 1; i > 0; i--) { const j = Math.floor(rnd() * (i + 1)); [items[i], items[j]] = [items[j], items[i]]; }
+// the target: lower left, sideways, its toe under a bow
+const TX = 318, TY = 1196, TR = 104, TS = 0.37;
+const tIndex = Math.floor(items.length * 0.86);
+items.splice(tIndex, 0, { x: TX, y: TY, r: TR, s: TS, svg: sock(...TARGET), target: true });
+items.splice(tIndex + 1, 0, { x: TX - 62, y: TY + 44, r: 30, s: 0.6, svg: bow('#c4235f') });
+$('#pile').innerHTML = items.map(it => `<g ${it.target ? 'id="tgt"' : ''} transform="translate(${it.x} ${it.y}) rotate(${it.r}) scale(${it.s})">${it.svg}</g>`).join('');
+// reference sock (top right, next to the headline)
+const RX = 820, RY = 360, RR = -18, RS = 0.5;
+$('#ref').innerHTML = `<g id="refin">${sock(...TARGET)}</g>`;
+$('#lift').innerHTML = `<g id="liftin">${sock(...TARGET)}</g>`;
+// where the found pair stands, centre of the panel
+const PX = 470, PY = 990, PS = 0.66;
+
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  // timer: 5 to 0 over the first 5 s, back to 5 during the reset
+  const left = t < 5 ? 5 - t : (t < 9.4 ? 0 : 5 * E.inOut(prog(t, 9.4, 0.5)));
+  $('#num').textContent = t < 5 ? Math.ceil(5 - t) : (t < 9.4 ? '0' : '5');
+  $('#arc').setAttribute('stroke-dashoffset', 289.03 * (1 - left / 5));
+  const tp = t >= 4.9 && t < 5.4 ? 1 + 0.18 * Math.sin(prog(t, 4.9, 0.5) * Math.PI) : 1;
+  $('#timer').style.transform = `scale(${tp})`;
+  $('#timer').style.transformOrigin = '70px 70px';
+  // reveal: dim everything except the target, ring it, wiggle it
+  const dim = E.out(prog(t, 5.1, 0.35)) * (1 - E.inOut(prog(t, 9.2, 0.5)));
+  $('#dim').setAttribute('opacity', 0.62 * dim);
+  const hole = $('#hole'); hole.setAttribute('cx', TX); hole.setAttribute('cy', TY); hole.setAttribute('r', 128 * dim);
+  const ring = $('#ring'), rp = E.out(prog(t, 5.3, 0.45)), rgo = 1 - E.inOut(prog(t, 9.2, 0.4));
+  ring.setAttribute('cx', TX); ring.setAttribute('cy', TY);
+  ring.setAttribute('stroke-dasharray', `${754 * rp} 800`); ring.setAttribute('opacity', rp > 0 ? rgo : 0);
+  ring.setAttribute('transform', `rotate(-90 ${TX} ${TY})`);
+  const wig = t > 5.6 && t < 6.4 ? Math.sin((t - 5.6) * 28) * 9 * (1 - prog(t, 5.6, 0.8)) : 0;
+  const pulse = 1 + 0.12 * Math.sin(prog(t, 5.6, 0.5) * Math.PI);
+  // 6.4: the found sock lifts out of the pile (a copy above the dim layer) to the middle of the panel; 9.15: it goes back
+  const lf = E.inOut(prog(t, 6.4, 0.6)) * (1 - E.inOut(prog(t, 9.15, 0.6)));
+  const lifted = t >= 6.4 && t < 9.75;
+  $('#tgt').setAttribute('opacity', lifted ? 0 : 1);
+  $('#tgt').setAttribute('transform', `translate(${TX} ${TY}) rotate(${TR + wig}) scale(${TS * pulse})`);
+  $('#lift').setAttribute('opacity', lifted ? 1 : 0);
+  $('#liftin').setAttribute('transform', `translate(${lerp(TX, PX, lf)} ${lerp(TY, PY, lf) - Math.sin(lf * Math.PI) * 60}) rotate(${lerp(TR, -6, lf)}) scale(${lerp(TS, PS, lf)})`);
+  // the reference sock flies down beside it, then back up for the loop
+  const go = E.inOut(prog(t, 6.6, 0.7)), back = E.inOut(prog(t, 9.15, 0.6));
+  const f = go * (1 - back);
+  const px = PX + 190, py = PY;
+  const x = lerp(RX, px, f), y = lerp(RY, py, f) - Math.sin(f * Math.PI) * 120, r = lerp(RR, 6, f), s = lerp(RS, PS, f);
+  const sq = land(prog(t, 7.3, 0.3));
+  $('#refin').setAttribute('transform', `translate(${x} ${y}) rotate(${r}) scale(${s * sq.sx} ${s * sq.sy})`);
+  // ring and spotlight shrink away once the sock is lifted; the panel stays dim behind the pair
+  ring.setAttribute('opacity', rp > 0 ? rgo * (1 - E.inOut(prog(t, 6.4, 0.4))) : 0);
+  hole.setAttribute('r', 128 * dim * (1 - E.inOut(prog(t, 6.4, 0.25))));
+  const up = t >= 5 && t < 9.4;
+  if ($('#lab').dataset.up !== String(up)) {
+    $('#lab').dataset.up = String(up);
+    $('#lab').innerHTML = up ? `Time's up.<br>It was <span class="serif">right here.</span>` : `It's in the Christmas<br>morning pile. <span class="serif">Go.</span>`;
+  }
+  const hp = prog(t, 7.35, 0.4), hgo = 1 - prog(t, 9.0, 0.25);
+  $('#heart').setAttribute('opacity', hp > 0 ? hgo : 0);
+  $('#heart').setAttribute('transform', `translate(${PX + 95} ${PY - 170 - 30 * E.out(hp)}) scale(${E.back(hp) * 1.5})`);
+  // timer line swaps for the comment prompt
+  const pin = E.back(prog(t, 7.45, 0.4)), pout = E.in(prog(t, 9.0, 0.3));
+  const pv = pin * (1 - pout);
+  $('#pill').style.opacity = pv > 0 ? 1 : 0;
+  $('#pill').style.transform = `scale(${Math.max(0.001, pv)})`;
+  $('#timer').style.opacity = 1 - clamp(pin * 4) * (1 - clamp(pout * 1.5));
+}
+seek(0);
+</script>
+</body></html>

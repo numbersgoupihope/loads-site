@@ -1,0 +1,165 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>Be honest: fitted sheets. Fold it or ball it?</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:262px;font-size:140px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+.lab{z-index:5;top:596px;width:390px;text-align:center;font-size:76px;font-weight:800;font-stretch:80%;letter-spacing:-.01em}
+.lab .serif{color:#c4235f;font-size:1.12em}
+.flap{position:absolute;box-sizing:border-box;border:7px solid #14251f}
+.it{position:absolute;box-sizing:border-box;border:7px solid #14251f;border-radius:16px}
+.pill{z-index:8;left:84px;top:1430px;width:876px;box-sizing:border-box;background:#183a2e;color:#f3ede2;border:8px solid #14251f;border-radius:44px;padding:16px 40px 22px;font-size:54px;font-weight:800;font-stretch:82%;line-height:1.02;text-align:center}
+.pill .serif{color:#f2a5c0;font-size:1.12em}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">Be honest:<br>fitted <span class="serif">sheets.</span></div>
+<div class="abs lab" style="left:102px">Fold it</div>
+<div class="abs lab" style="left:570px"><span class="serif">Ball it</span></div>
+<svg class="abs" viewBox="0 0 1080 1920" width="1080" height="1920" style="left:0;top:0">
+  <path d="M540 640 L540 1390" stroke="#14251f" stroke-width="7" stroke-dasharray="4 22" stroke-linecap="round" opacity=".45"/>
+</svg>
+<div class="abs" id="cols" style="left:0;top:0;width:1080px;height:1920px;clip-path:inset(0 0 528px 0)">
+  <div id="stackL"></div>
+  <svg id="heap" viewBox="0 0 1080 1920" width="1080" height="1920" style="position:absolute;left:0;top:0;overflow:visible"></svg>
+  <div id="fl"></div>
+  <svg id="ball" viewBox="0 0 1080 1920" width="1080" height="1920" style="position:absolute;left:0;top:0;overflow:visible"></svg>
+</div>
+<div class="abs pill">Which one are you? <span class="serif">Comment below.</span></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 9.0, RND = 4.5;
+const SHEETS = [['#f2a5c0', '#e48aab'], ['#b9d6bb', '#9fc2a2']];       // front, underside; one colour per round, both columns
+const W = 340, H = 250, LX = 297 - W / 2, RXC = 765, TOPY = 740, R = 52;
+const ITEM = 56, SW = 280, STACK_TOP = 1150;                          // left: neat stack of folded sheets
+const BALL = 118, HEAP_TOP = 1150;                                    // right: heap of balled sheets
+$('#fl').innerHTML = ['a', 'b'].map(k => `<div class="flap" id="${k}"></div>`).join('');
+$('#stackL').innerHTML = Array.from({ length: 8 }, (_, i) => `<div class="it" id="s${i}"></div>`).join('') + '<div class="it" id="sN"></div>';
+const pocket = (corners, c) => corners.map(k => `radial-gradient(circle at ${k[1] === 'l' ? 0 : 100}% ${k[0] === 't' ? 0 : 100}%, rgba(20,37,31,.16) 0 62px, rgba(20,37,31,0) 63px)`).concat([`linear-gradient(${c},${c})`]).join(',');
+function box(id, x, y, w, h, bg, tf, origin, rad, o = 1) {
+  Object.assign($(id).style, { left: x + 'px', top: y + 'px', width: w + 'px', height: h + 'px', background: bg, transform: tf, transformOrigin: origin, borderRadius: rad, opacity: o });
+}
+// a balled-up sheet: a lumpy outline around (cx, cy). p 0 = flat rectangle, 1 = ball. seed fixes the lumps
+const N = 36;
+function lump(seed, k) { return Math.sin(k * 2.3 + seed * 1.7) * 0.5 + Math.sin(k * 5.1 + seed * 3.1) * 0.35 + Math.sin(k * 9.7 + seed) * 0.15; }
+function ballPath(cx, cy, p, seed, jit = 0, t = 0) {
+  const pts = [];
+  for (let i = 0; i < N; i++) {
+    const a = (i / N) * Math.PI * 2;
+    // point on the flat rectangle at this angle
+    const ca = Math.cos(a), sa = Math.sin(a);
+    const sr = Math.min((W / 2) / Math.abs(ca || 1e-6), (H / 2) / Math.abs(sa || 1e-6));
+    const br = BALL / 2 * (1 + 0.16 * lump(seed, i) + jit * 0.06 * Math.sin(t * 40 + i * 1.3));
+    const rr = lerp(sr, br, p) + (p > 0 && p < 1 ? Math.sin(i * 1.7 + seed) * 12 * Math.sin(p * Math.PI) : 0);
+    pts.push([cx + ca * rr, cy + sa * rr]);
+  }
+  // smooth closed path through the points
+  let d = `M${((pts[N - 1][0] + pts[0][0]) / 2).toFixed(1)} ${((pts[N - 1][1] + pts[0][1]) / 2).toFixed(1)}`;
+  for (let i = 0; i < N; i++) { const q = pts[i], nx = pts[(i + 1) % N]; d += ` Q${q[0].toFixed(1)} ${q[1].toFixed(1)} ${((q[0] + nx[0]) / 2).toFixed(1)} ${((q[1] + nx[1]) / 2).toFixed(1)}`; }
+  return d + 'Z';
+}
+function creases(cx, cy, p, seed) {
+  if (p < 0.25) return '';
+  let s = '';
+  for (let i = 0; i < 6; i++) {
+    const a = seed * 2 + i * 1.9, r = BALL * 0.22 * (0.4 + (i % 3) * 0.3);
+    const x = cx + Math.cos(a) * r, y = cy + Math.sin(a) * r;
+    s += `M${x.toFixed(1)} ${y.toFixed(1)} q${(Math.cos(a + 1) * 16).toFixed(1)} ${(Math.sin(a + 1) * 16).toFixed(1)} ${(Math.cos(a + 2) * 26).toFixed(1)} ${(Math.sin(a + 2.4) * 22).toFixed(1)} `;
+  }
+  return `<path d="${s}" stroke="#14251f" stroke-width="6" stroke-linecap="round" fill="none" opacity="${(0.55 * prog(p, 0.25, 0.5)).toFixed(2)}"/>`;
+}
+// heap: ball k (the round it landed in) zigzags left/right; period 2 so the 9 s loop is seamless
+const SP = 82;
+const ballX = k => RXC + (((k % 2) + 2) % 2 ? 46 : -46);
+const ballSeed = k => (((k % 2) + 2) % 2 ? 8 : 3);
+const ballRot = k => (((k % 2) + 2) % 2 ? 220 : 160);
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  const r = Math.floor(t / RND), u = t - r * RND;
+  const [col, back] = SHEETS[r % 2];
+  // conveyor: both piles move down one item at 2.55-2.95 s of each round
+  const sh = E.inOut(prog(u, 2.55, 0.4));
+  // left stack (index 0 is the top)
+  for (let i = 0; i < 8; i++) {
+    const c = SHEETS[((r - 1 - i) % 2 + 2) % 2][0];
+    box('#s' + i, 297 - SW / 2, STACK_TOP + i * ITEM + sh * ITEM, SW, ITEM + 7, c, '', '50% 50%', '16px');
+  }
+  // this round's sheet joins the stack once it has landed (its flying copy gets reused for the next pop-in)
+  box('#sN', 297 - SW / 2, STACK_TOP - ITEM + sh * ITEM, SW, ITEM + 7, col, '', '50% 50%', '16px', u >= 2.7 ? 1 : 0);
+  // right heap: balls from earlier rounds, newest on top
+  let hp = '';
+  for (let k = r - 7; k <= (u >= 2.75 ? r : r - 1); k++) {
+    const c = SHEETS[((k % 2) + 2) % 2];
+    const hx = ballX(k), hy = HEAP_TOP + BALL / 2 + (r - 1 - k + sh) * SP;
+    hp += `<g transform="rotate(${ballRot(k)} ${hx} ${hy})"><path d="${ballPath(hx, hy, 1, ballSeed(k))}" fill="${c[0]}" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>${creases(hx, hy, 1, ballSeed(k))}</g>`;
+  }
+  $('#heap').innerHTML = hp;
+  // new sheets pop open at the end of each round (so frame one shows them flat)
+  const pop = u >= 4.0 ? E.back(prog(u, 4.0, 0.42)) : 1;
+  const nextCol = u >= 4.0 ? SHEETS[(r + 1) % 2] : SHEETS[r % 2];
+  const [fc, fb] = nextCol;
+  // ---- left: fold it (three folds, then onto the stack) ----
+  $('#b').style.opacity = 1;
+  const cx = LX + W / 2, cy = TOPY + H / 2;
+  if (u >= 4.0 || u < 0.35) {
+    box('#a', LX, TOPY, W / 2, H, pocket(['tl', 'bl'], fc), `scale(${pop})`, `100% 50%`, `${R}px 0 0 ${R}px`);
+    box('#b', LX + W / 2, TOPY, W / 2, H, pocket(['tr', 'br'], fc), `scale(${pop})`, '0% 50%', `0 ${R}px ${R}px 0`);
+  } else if (u < 0.9) {
+    const f = E.inOut(prog(u, 0.35, 0.5)), k = Math.cos(f * Math.PI);
+    box('#a', LX, TOPY, W / 2, H, pocket(['tl', 'bl'], col), '', '100% 50%', `${R}px 0 0 ${R}px`);
+    box('#b', LX + W / 2, TOPY, W / 2, H, k >= 0 ? pocket(['tr', 'br'], col) : pocket(['tl', 'bl'], back), `scaleX(${k})`, '0% 50%', `0 ${R}px ${R}px 0`);
+  } else if (u < 1.45) {
+    const f = E.inOut(prog(u, 0.95, 0.45)), k = Math.cos(f * Math.PI);
+    box('#a', LX, TOPY, W / 2, H / 2, pocket(['tl'], back), '', '50% 100%', `${R}px 18px 0 0`);
+    box('#b', LX, TOPY + H / 2, W / 2, H / 2, k >= 0 ? pocket(['bl'], back) : pocket(['tl'], col), `scaleY(${k})`, '50% 0%', k >= 0 ? `0 0 18px ${R}px` : `${R}px 18px 0 0`);
+  } else if (u < 2.0) {
+    const f = E.inOut(prog(u, 1.5, 0.45)), k = Math.cos(f * Math.PI);
+    box('#a', LX, TOPY, W / 2, H / 4, col, '', '50% 100%', '20px 20px 0 0');
+    box('#b', LX, TOPY + H / 4, W / 2, H / 4, k >= 0 ? col : back, `scaleY(${k})`, '50% 0%', k >= 0 ? '0 0 20px 20px' : '20px 20px 0 0');
+  } else {
+    $('#b').style.opacity = 0;
+    const d = E.in(prog(u, 2.05, 0.4)), landed = u >= 2.45;
+    const sq = land(prog(u, 2.45, 0.2));
+    const w = landed ? SW : lerp(W / 2, SW, d), h = (landed ? ITEM + 7 : lerp(H / 4, ITEM + 7, d)) * sq.sy;
+    const x = landed ? 297 - SW / 2 : lerp(LX, 297 - SW / 2, d);
+    const y = landed ? STACK_TOP - ITEM + sh * ITEM + (ITEM + 7) * (1 - sq.sy) : lerp(TOPY, STACK_TOP - ITEM, d);
+    box('#a', x, y, w, h, col, '', '50% 50%', '16px');
+  }
+  // ---- right: ball it (scrunch with a lot of energy, then onto the heap) ----
+  const seed = u >= 4.0 ? ballSeed(r + 1) : ballSeed(r);
+  let bx = RXC, by = TOPY + H / 2, p = 0, rot = 0, s = 1, jit = 0, c2 = fc;
+  if (u >= 4.0 || u < 0.35) { s = pop; p = 0; c2 = fc; }
+  else {
+    c2 = col;
+    p = E.inOut(prog(u, 0.35, 1.6));
+    jit = u < 1.95 ? 1 : 0;
+    rot = (u < 1.95 ? Math.sin(u * 23) * 7 * Math.sin(prog(u, 0.35, 1.6) * Math.PI) : 0) + 60 * p;
+    if (u >= 1.95 && u < 2.05) rot = 60;
+    if (u >= 2.05) {
+      // tossed onto the heap: an arc, a bounce
+      const d = E.in(prog(u, 2.05, 0.38));
+      const ty = HEAP_TOP + BALL / 2 + (sh - 1) * SP;
+      bx = lerp(RXC, ballX(r), d); by = lerp(TOPY + H / 2, ty, d) - Math.sin(d * Math.PI) * 60;
+      if (u >= 2.43) { const b = prog(u, 2.43, 0.3); by = ty - Math.sin(b * Math.PI) * 34 * (1 - b); }
+      rot = lerp(60, ballRot(r), d);
+    }
+  }
+  const sb = s;
+  $('#ball').innerHTML = `<g transform="translate(${bx} ${by}) rotate(${rot}) scale(${sb}) translate(${-bx} ${-by})">
+    <path d="${ballPath(bx, by, p, seed, jit, t)}" fill="${c2}" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>
+    ${p < 0.3 ? `<defs><clipPath id="bc"><path d="${ballPath(bx, by, p, seed, jit, t)}"/></clipPath></defs>
+      <g clip-path="url(#bc)" opacity="${(1 - p / 0.3).toFixed(2)}">${[[-1, -1], [1, -1], [-1, 1], [1, 1]].map(([sx, sy]) => `<circle cx="${bx + sx * W / 2}" cy="${by + sy * H / 2}" r="62" fill="rgba(20,37,31,.16)"/>`).join('')}</g>
+      <path d="${ballPath(bx, by, p, seed, jit, t)}" fill="none" stroke="#14251f" stroke-width="7" stroke-linejoin="round"/>` : ''}
+    ${creases(bx, by, p, seed)}</g>
+    ${p > 0.1 && p < 0.98 && u < 2 ? `<g stroke="#c4235f" stroke-width="7" stroke-linecap="round" opacity=".9">
+      <path d="M${bx - 150} ${by - 120} l-26 -24 M${bx - 170} ${by - 70} l-34 -6 M${bx + 150} ${by - 120} l26 -24 M${bx + 170} ${by - 70} l34 -6"/></g>` : ''}`;
+}
+seek(0);
+</script>
+</body></html>

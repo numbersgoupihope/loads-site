@@ -1,0 +1,102 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><title>POV: it all fits (the drawer)</title>
+<style>
+@font-face{font-family:'Bricolage Grotesque';src:url('fonts/Bricolage.ttf') format('truetype');font-weight:200 800;font-stretch:75% 100%}
+@font-face{font-family:'Instrument Serif';src:url('fonts/InstrumentSerif-Italic.ttf') format('truetype');font-style:italic}
+html,body{margin:0;width:1080px;height:1920px;overflow:hidden;background:#f3ede2}
+body{font-family:'Bricolage Grotesque',sans-serif;color:#183a2e;position:relative}
+.serif{font-family:'Instrument Serif',serif;font-style:italic;font-weight:400;font-stretch:normal}
+.abs{position:absolute;transform-origin:50% 50%}
+.brand{left:84px;top:150px;font-size:56px;font-weight:800;font-stretch:85%;letter-spacing:-.03em}
+.handle{right:84px;top:166px;font-size:30px;color:#4d6b5f}
+.h{z-index:5;left:84px;top:270px;font-size:150px;font-weight:800;font-stretch:80%;letter-spacing:-.02em;line-height:.9}
+.h .serif{color:#c4235f;font-size:1.1em}
+.pill{z-index:8;left:84px;top:1450px;background:#183a2e;color:#f3ede2;border-radius:999px;padding:18px 40px 24px;font-size:54px;font-weight:800;font-stretch:82%;transform-origin:0 50%;white-space:nowrap}
+.pill .serif{color:#f2a5c0;font-size:1.12em}
+</style></head><body>
+<div class="abs brand">Loads</div><div class="abs handle">@loadspickup</div>
+<div class="abs h">POV: it all<br><span class="serif">fits.</span></div>
+<svg class="abs" id="st" viewBox="0 0 1080 1920" width="1080" height="1920" style="left:0;top:0">
+  <defs><clipPath id="under"><rect x="0" y="690" width="1080" height="900"/></clipPath></defs>
+  <!-- dresser body seen from above: the drawer slides out toward us from under the top slab -->
+  <g clip-path="url(#under)"><g id="drawer"></g></g>
+  <g id="items" clip-path="url(#under)"></g>
+  <g id="fly"></g>
+  <!-- the dresser top (far edge), drawn over the drawer so it can slide under it -->
+  <rect x="100" y="600" width="880" height="110" rx="20" fill="#b7835a" stroke="#14251f" stroke-width="9"/>
+  <path d="M130 640 L950 640" stroke="#8f6444" stroke-width="7" stroke-linecap="round" opacity=".7"/>
+  <path d="M150 672 L700 672" stroke="#8f6444" stroke-width="5" stroke-linecap="round" opacity=".5"/>
+  <g id="spark" opacity="0"></g>
+</svg>
+<div class="abs pill" id="pill">Folded by hand. <span class="serif">Drawer-ready.</span></div>
+<script src="lib.js"></script>
+<script>
+const DUR = 8.0;
+const COLS = 6, ROWS = 2;
+const IX = 176, IY = 730, IW = 728, IH = 560;          // drawer inside, when fully open
+const CW = IW / COLS, RH = IH / ROWS;
+const PAL = ['#c4235f', '#b9d6bb', '#faf6ef', '#2c5f55', '#f2a5c0', '#f2e2d5'];
+const N = COLS * ROWS;
+// fill order: back row left to right, then front row, each landing 0.36 s apart
+const LAND = i => 0.2 + i * 0.36;
+const colorOf = i => PAL[(i * 5 + Math.floor(i / COLS)) % PAL.length];
+function drawer(dy) {
+  return `<g transform="translate(0 ${dy})">
+    <rect x="${IX - 46}" y="${IY - 40}" width="${IW + 92}" height="${IH + 110}" rx="18" fill="#8f6444" stroke="#14251f" stroke-width="9"/>
+    <rect x="${IX}" y="${IY}" width="${IW}" height="${IH}" rx="8" fill="#e9dcc8" stroke="#14251f" stroke-width="7"/>
+    <path d="M${IX} ${IY + IH / 2} L${IX + IW} ${IY + IH / 2}" stroke="#14251f" stroke-width="4" opacity=".15"/>
+    <rect x="${IX - 46}" y="${IY + IH + 20}" width="${IW + 92}" height="70" rx="16" fill="#b7835a" stroke="#14251f" stroke-width="9"/>
+    <rect x="${540 - 70}" y="${IY + IH + 42}" width="140" height="26" rx="13" fill="#14251f"/>
+  </g>`;
+}
+// one folded garment standing on its edge, seen from above: a long rounded strip with the fold at the top
+function strip(x, y, w, h, c, s = 1, sh = 0) {
+  const ww = w * s, hh = h * s, xx = x + (w - ww) / 2, yy = y + (h - hh) / 2;
+  return `${sh > 0 ? `<rect x="${xx + 16 * sh}" y="${yy + 22 * sh}" width="${ww}" height="${hh}" rx="20" fill="#14251f" opacity="${0.22 * sh}"/>` : ''}
+    <rect x="${xx}" y="${yy}" width="${ww}" height="${hh}" rx="20" fill="${c}" stroke="#14251f" stroke-width="7"/>
+    <rect x="${xx + 7}" y="${yy + 7}" width="${ww - 14}" height="${hh * 0.16}" rx="12" fill="#14251f" opacity=".12"/>
+    <path d="M${xx + ww * 0.5} ${yy + hh * 0.26} L${xx + ww * 0.5} ${yy + hh - 16}" stroke="#14251f" stroke-width="4" opacity=".14"/>`;
+}
+function seek(t) {
+  t = Math.min(t, DUR - 0.0001);
+  // drawer: closes 5.3-5.95, the next (empty) one opens 6.0-6.8, then the first item of the loop is already falling
+  const close = E.inOut(prog(t, 5.3, 0.65)), open = E.inOut(prog(t, 6.0, 0.8));
+  const dy = t < 6.0 ? -(IH + 120) * close : -(IH + 120) * (1 - open);
+  $('#drawer').innerHTML = drawer(dy);
+  // items: once landed they ride along with the drawer; after it closes they are gone (the next drawer is empty).
+  // Each one drops straight down from the camera: big with a soft shadow, shrinking into its slot.
+  let inside = '', fly = '';
+  const FALL = 0.3;
+  for (let i = 0; i < N; i++) {
+    const r = Math.floor(i / COLS), c = i % COLS;
+    const x = IX + c * CW + 8, y = IY + r * RH + 10, w = CW - 16, h = RH - 20;
+    const tl = LAND(i);
+    let fp = -1;
+    if (t >= tl - FALL && t < tl) fp = prog(t, tl - FALL, FALL);
+    if (t >= DUR + tl - FALL) fp = prog(t, DUR + tl - FALL, FALL);        // the next loop's first item
+    if (t >= tl && t < 6.0) {
+      const sq = land(prog(t, tl, 0.22));
+      inside += `<g transform="translate(${x + w / 2} ${y + h / 2 + dy}) scale(${sq.sx} ${sq.sy}) translate(${-(x + w / 2)} ${-(y + h / 2)})">${strip(x, y, w, h, colorOf(i))}</g>`;
+    } else if (fp >= 0) {
+      const p = E.in(fp);
+      fly += strip(x, y, w, h, colorOf(i), lerp(1.35, 1, p), 1 - p);
+    }
+  }
+  $('#items').innerHTML = inside;
+  $('#fly').innerHTML = fly;
+  // pill: after the last one lands, gone before the drawer closes
+  const pin = E.back(prog(t, LAND(N - 1) + 0.15, 0.35)), pout = E.in(prog(t, 5.25, 0.25));
+  const pv = pin * (1 - pout);
+  $('#pill').style.opacity = pv > 0.001 ? 1 : 0;
+  $('#pill').style.transform = `scale(${Math.max(0.001, pv)})`;
+  // sparkles when it is full
+  const sp = prog(t, LAND(N - 1) + 0.1, 0.6);
+  $('#spark').setAttribute('opacity', sp > 0 && sp < 1 ? 1 : 0);
+  $('#spark').innerHTML = [[230, 760], [860, 790], [540, 1240], [300, 1210]].map(([x, y], k) => {
+    const s = Math.sin(clamp(sp * 1.4 - k * 0.12) * Math.PI) * 1.2;
+    return `<path transform="translate(${x} ${y}) scale(${Math.max(0, s)})" d="M0 -34 C4 -8 8 -4 34 0 C8 4 4 8 0 34 C-4 8 -8 4 -34 0 C-8 -4 -4 -8 0 -34 Z" fill="#c4235f" stroke="#14251f" stroke-width="5"/>`;
+  }).join('');
+}
+seek(0);
+</script>
+</body></html>

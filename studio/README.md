@@ -97,3 +97,10 @@ Rules:
 | duvet-cover | satisfying loop | plain fold loop (Sunday slot): striped duvet cover with a button placket folds in three, 8 s (`duvet.html`) |
 | never-holiday | list + stamp | never cut to 8 s and 3 items (the test: length), "holiday edition", green (`neverhol.html`) |
 | santa-texts | text convo | second chat post: Big Load texts Santa, same timing as guest-room, end card "Send this to the naughty list.", green, 10.5 s (`santa.html`) |
+| holiday-pajamas | satisfying loop | plain fold loop for Christmas Eve: plaid button-up pajama tops, music-box line in the groove, 8 s (`pajamas.html`) |
+| find-the-sock | seek-and-find puzzle (new) | "Find the other sock." in a Christmas-morning pile, 5 s countdown, spotlight reveal, the pair reunites, "Got it before 0? Comment your time.", seamless, cream, 10 s (`findsock.html`) |
+| tablecloth | satisfying loop | fold loop + Big Load cameo (second read after onesies): gingham holiday tablecloths, 8 s (`tablecloth.html`) |
+| gym-leggings | satisfying loop | plain fold loop (Sunday slot), New Year's week, 8 s (`leggings.html`) |
+| fold-or-ball | debate split (new) | "Be honest: fitted sheets." Fold it vs Ball it side by side, "Which one are you? Comment below." on screen the whole time, two rounds, seamless, cream, 9 s (`foldorball.html`) |
+| the-drawer | satisfying packing (new) | "POV: it all fits." 12 file-folded items drop into a drawer, it closes, the next opens empty; pill "Folded by hand. Drawer-ready.", seamless, cream, 8 s (`drawer.html`) |
+| last-loads | satisfying loop, hook test | towels loop with one change, the hook: "Last loads of 2026." with the counter counting 8 to 0, then "2027: someone else folds it." and confetti, 9.5 s (`lastloads.html`; the towel is tossed in from the left like the later loops so the hook is clear on frame one) |
